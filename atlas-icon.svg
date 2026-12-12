@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Counselling Atlas</title>
+  <rect width="64" height="64" rx="17" fill="#101820"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M19 53A25 25 0 0 1 25 8M39 8A25 25 0 0 1 45 53" stroke="#8cc5ef" stroke-width="3.2"/>
+    <path d="M26 56.3Q32 58 38 56.3" stroke="#8cc5ef" stroke-width="3.2"/>
+    <path d="M7 32h4M53 32h4" stroke="#8cc5ef" stroke-width="3"/>
+  </g>
+  <path fill="#77dbc4" d="M16 47 30.5 15Q32 12 33.5 15L48 47 40.5 44.5 32 25 23.5 44.5Z"/>
+  <path fill="#ffca66" d="M32 33Q33.3 39.7 39 41 33.3 42.3 32 49 30.7 42.3 25 41 30.7 39.7 32 33Z"/>
+  <circle cx="32" cy="7" r="2.7" fill="#ffca66"/>
+</svg>

@@ -1,0 +1,14 @@
+.clinical,.notice,.fold{border:1px solid var(--edge);border-radius:14px;padding:16px 20px;margin:15px 0;background:var(--panel,#191f25)}
+.clinical small,.notice a,.clinical a,.fold summary,.clinical summary{color:var(--mint)}.clinical a,.notice a{text-decoration:underline;text-underline-offset:4px}
+.clinical summary,.fold summary{cursor:pointer;font-weight:600;padding:6px 0}.clinical dt{font-weight:bold}.clinical dd{margin:4px 0 15px}.alertTag,#safetyMessage{border-left:4px solid #eaaa5e;padding-left:14px}.fields,.facets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}.facets label{display:grid;gap:7px;font-size:14px}.facets select{width:100%;padding:10px;min-width:0;border-radius:10px}.fields label{margin:4px 0;font-size:14px}.fields textarea{margin-top:6px;font-weight:400}
+header nav{gap:10px 15px}header nav a[href="learning.html"]{color:var(--mint);font-weight:bold}
+[hidden]{display:none!important}#formView p{white-space:pre-wrap;overflow-wrap:anywhere}
+.hub article p{white-space:pre-line}.hub article h3{margin:0 0 8px}.hub .tabs{gap:8px;justify-content:flex-start}.hub .tabs a{font:14px/1.5 system-ui}.hub section>article{margin:14px 0}.hub h2{margin-bottom:22px}.hub .fold a{color:var(--mint);text-decoration:underline}.hub article button{margin:4px}.hub .options button{margin:0}.hub a:hover{text-decoration:underline}.hub label textarea{font-weight:400}.hub .fold{padding:9px 15px;margin:8px 0}.hub .fields select{font-weight:400}.hub .grid article{display:block}
+@media(min-width:821px){#activities .act-tools{grid-template-columns:1fr 1.1fr 1.4fr 1fr}} #stage>select{margin:0 0 18px}
+#hubBody>.bar{justify-content:start;margin:16px 0}.turns details{margin:8px 0}.hub textarea{resize:vertical}.hub article details summary{cursor:pointer;color:var(--mint)}.hub .response{padding:12px 18px}.hub .primary:disabled{opacity:.45;cursor:default}#draftStatus{color:var(--mint)}#caseForm textarea{overflow-wrap:anywhere}
+
+.suggestBox{margin-top:22px;border-top:1px solid var(--edge);padding-top:18px}
+.suggestBox small{display:block;margin:14px 0 8px}.suggestBox blockquote,.comparison p,.turns p,#formView{overflow-wrap:anywhere}
+.comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:14px;margin:16px 0}
+.comparison>div{background:var(--bg);padding:16px;border-radius:12px}.comparison strong,#formView h3{color:var(--mint)}
+#formView h3{padding-top:16px;border-top:1px solid var(--edge)}#formView p{margin:5px 0 16px}#formView a{color:var(--mint);text-decoration:underline}
