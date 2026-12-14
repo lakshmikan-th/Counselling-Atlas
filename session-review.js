@@ -47,7 +47,7 @@ function sessionReview(){
  if((hurt||missed||mismatch)&&plan)para('Before carrying out the agreed plan, check whether they still want it after this experience.');
  title('What might you be missing?');
  para(cycle?'Think of a time when “'+cycle+'” did not happen. What was different? Could pressure at home, work or school explain part of the pattern?':'What else could explain what happened? Ask what was going on around them before drawing a conclusion.');
- const r=sessionGuide.response([story,present].filter(Boolean).join('. '),1,c);if(!hurt&&!quiet&&!missed&&!mismatch&&!r.tip)sessionGuide.plan(v,c);
+ const r=sessionGuide.response([story,present].filter(Boolean).join('. '),1,c);
  if(focus&&(!c.minor||r.tip)&&!hurt&&!quiet&&!missed&&!mismatch&&!r.risks.length){title('A possible follow-up');el('blockquote',r.reply,v);para(r.reason);}
  if(!c.minor&&!c.unclear&&chosen.size&&!hurt&&!mismatch&&!missed&&!quiet&&!r.tip){title('Techniques selected for discussion');for(const t of chosen){el('strong',t.name,v);para(t.summary+' '+t.pause);para('Review together · '+t.follow)}}
  title(hurt||mismatch||missed?'Plan to check together':'Next session');para(plan||'No agreed plan recorded. Ask what the client wants to revisit and how you will check whether it helped.');

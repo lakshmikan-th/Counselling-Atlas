@@ -11,7 +11,7 @@
  reader.onclose=()=>frame.removeAttribute('src');
  document.addEventListener('click',event=>{
   const a=event.target.closest(isCase?'#case a':'#sheet a');
-  if(!a || event.ctrlKey || event.metaKey || a.origin!==location.origin)return;
+  if(!a || a.target==="_blank" || event.ctrlKey || event.metaKey || a.origin!==location.origin)return;
   if(a.pathname===location.pathname && a.hash==='#case')return;
   event.preventDefault();frame.src=a.href;reader.showModal();back.focus();
  });

@@ -67,7 +67,7 @@ const chosen=new Set(),caseSettings={};
 function profile(){
  const c=sessionGuide.infer(get('story').value+' '+(get('context0')?.value||''),caseSettings);
  const fields=[...get('priorities').querySelectorAll('input')];
- c.fixed=true;c.focus=fields[1]?.value.trim();c.later=fields[2]?.value.trim();c.many=c.many||fields.some(x=>x.value.trim());
+ c.fixed=true;c.now=fields[0]?.value.trim();c.focus=fields[1]?.value.trim();c.later=fields[2]?.value.trim();c.many=c.many||fields.some(x=>x.value.trim());
  const extra=[...get('caseForm').querySelectorAll('textarea,#priorities input')].map(f=>f.value).join(' ');
  c.crisis=c.crisis||sessionGuide.infer(extra).crisis;
  return c
@@ -112,7 +112,7 @@ function discuss(event){
  const sentences=text.split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
  el('h2','Case discussion',out);el('h3','Case in the therapist’s words',out);el('blockquote',sentences.slice(0,2).join(' '),out);
  const c=profile(),reading=sessionGuide.response(text,0,c);
- if(!reading.tip)sessionGuide.plan(out,c);
+
  if(c.unclear){if(reading.tip)el('p','Select the client’s age above to check the fit.',out);return;}
  if(!reading.tip&&(c.minor||c.b===5||c.support&&c.support<6||c.many)){
  el('p',reading.reason,out);
@@ -131,9 +131,51 @@ function discuss(event){
  for(const {t,idea,question,matches} of options){el('h3',t.name,out);addButton(out,t);if(matches.length)el('blockquote',matches[0],out);el('p',idea+' '+question,out);el('h4','How it could sound in session',out);el('p',t.prompt,out);el('p',t.special?'Specialised training required. Discuss this with a qualified supervisor before application.':t.steps[0],out);el('h4','When to pause',out);el('p',t.pause,out);link(out,'Compare with '+t.alt,'learning.html#compare-'+guides.indexOf(t));el('h4','Practice activity',out);el('p',t.drill,out);el('h4','Review together',out);el('p',t.check||'Ask what the client noticed, what was useful and what they would change next time.',out);const links=el('p','',out);link(links,'Illustrated guide',guideLink(t));links.append(' · ');link(links,'Practice worksheet','worksheets.html#sheet-'+slug(t.name));}
 }
 const prompts=['Presenting · What brings them here and what do they want?','Predisposing · What background might matter?','Precipitating · What changed recently?','Perpetuating · What may keep the difficulty going?','Protective · What strengths and supports are available?','Duration and frequency','Intensity and impact on daily life','What has already been tried?','Readiness, preferences and cultural context','Safety, safeguarding and consultation needs','Session goal in the client’s words','What did you say or try during the session?','How did the client respond? What helped or felt difficult?','Agreed next step and follow-up','Diagnosis already made by a clinician, if known · include source and DSM-5-TR or ICD-11 code only if verified','Possible explanations to assess · what still needs checking?'];
+function suggestedFlow(box,c){
+ const text=c.focus||c.text;
+ const r=sessionGuide.response(text,0,c),a=sessionGuide.adapt(c);
+ const topic=paths.find(([pattern,name])=>nonNegated(pattern,text)&&byName.has(name)&&!byName.get(name).special);
+ const t=topic&&byName.get(topic[1]);
+ const adapted=c.minor||c.b===5||(c.support>0&&c.support<6);
+ const waiting=r.tip||c.unclear;
+ const step=(title,body,questions=[])=>{
+  const item=el('div','',box);item.className='sessionRow';
+  el('strong',title,item);el('p',body,item);
+  for(const q of questions)el('blockquote',q,item);
+ };
+ const focus=c.focus?'Start with the agreed focus “'+c.focus+'”.':c.many?'Let the client pick one concern that would make today easier.':c.b===1?'Ask a safe caregiver about a recent difficult moment.':'Start with one recent example in the client’s own words.';
+ step('1 · Where to start',c.unclear?'Confirm whose experience this is and select the client’s age above before choosing an activity.':r.tip?r.reason:focus+' This helps you check what matters before offering an idea.');
+ const explore={
+  'Sleep diary':'What tends to be different on nights when sleep comes more easily?',
+  'Task prioritisation':'Which task feels hardest to start, and what gets in the way?',
+  'Communication analysis':'What did you hope the other person would understand?',
+  'Social connections map':'Who, if anyone, feels safe to reach out to?',
+  'Grief-focused relationship review':'What would you like me to know about your loss?',
+  'Mindful breathing':'What do you notice when the stress starts to build?',
+  'Feet on the floor':'What usually helps you feel more settled?',
+  'Assertive refusal':'What feels difficult about saying no?',
+  'STOP skill':'What is the first sign that things are getting intense?'
+ };
+ const questions=c.b===1?[a.reply,'What changed just before that moment?']:c.young?[a.reply,'What helps even a little?']:[
+  c.many&&!c.focus?'Which concern would make the biggest difference if we started there?':adapted?a.reply:explore[t?.name]||'What would you like me to understand about that moment?',
+  c.b===3?'What do you wish people understood about this?':'How has that affected your usual day?'];
+ step('2 · What to explore',waiting?'Go at their pace.':'Ask one at a time and leave space to answer.',c.unclear?['Whose experience are we discussing?','What would you like help with today?']:r.tip?[r.reply]:questions);
+ step('3 · What to prioritise',(c.now?'Check this first — '+c.now+'. ':'Check safety and urgent needs first. ')+(c.focus?'Stay with “'+c.focus+'”. ':'Agree on one focus. ')+(c.later?'Return to “'+c.later+'” later if it can wait.':'Ask what keeps the difficulty going and what can wait.'));
+ if(waiting)step('4 · What to try',c.unclear?'Reflect back what you heard and invite a correction.':r.tip);
+ else if(adapted||!t||(c.many&&!c.focus))step('4 · What to try',a.name+' — '+a.activity,[c.young?'Would you like to try this or take a break?':'Would you like to try this together or keep talking?']);
+ else step('4 · What to try',t.name+' — '+t.summary,['Would you like to try this together?',t.prompt]);
+ step('5 · How to close',c.young?'Let the child show what helped. Agree on support with a safe adult and what to revisit next time.':'Summarise what mattered and agree on one manageable next step. '+(c.later?'Check whether to revisit “'+c.later+'” next time.':'Agree what to revisit next time.'));
+}
 function reviewSafety(){
  const box=get('safetyMessage'),c=profile(),blocked=c.crisis;
  get('priorities').hidden=!c.many;get('picker').hidden=blocked;box.hidden=!blocked;
+ const panel=get('flowPanel'),steps=get('flowSteps');
+ panel.hidden=blocked;
+ steps.replaceChildren();
+ if(!blocked){
+  if(c.text.trim()||c.many)suggestedFlow(steps,c);
+  else el('p','Describe a situation above to see five suggested steps. Check safety directly even if no alert appears.',steps);
+ }
  const key=blocked?'pause'+c.b:'clear';
  if(box.dataset.state!==key){box.dataset.state=key;box.replaceChildren();if(blocked)sessionGuide.crisis(box,c)}
  if(blocked)get('discussion').replaceChildren();
@@ -148,7 +190,7 @@ if(get('caseForm')){
  get('quickReview').onclick=()=>{get('formulation').open=true;get('previewForm').click();get(get('safetyMessage').hidden?'formView':'safetyMessage').scrollIntoView({block:'start'})};
  get('caseForm').oninput=e=>{get('discussion').replaceChildren();get('formView').replaceChildren();reviewSafety();updateReviewHelp()};
 
- get('caseForm').onsubmit=discuss;get('findGuide').oninput=findGuide;
- get('caseForm').onreset=()=>{get('priorities').querySelector('.focusResult').replaceChildren();Object.assign(caseSettings,{age:0,support:0,mode:0});queueMicrotask(()=>{reviewSafety();updateReviewHelp()});get('discussion').replaceChildren();get('picker').hidden=false;get('safetyMessage').hidden=true;get('formView').replaceChildren();get('findGuide').value='';findGuide();chosen.clear();refresh()};
+ reviewSafety();get('caseForm').onsubmit=discuss;get('findGuide').oninput=findGuide;
+ get('caseForm').onreset=()=>{get('flowPanel').open=false;get('priorities').querySelector('.focusResult').replaceChildren();Object.assign(caseSettings,{age:0,support:0,mode:0});queueMicrotask(()=>{reviewSafety();updateReviewHelp()});get('discussion').replaceChildren();get('picker').hidden=false;get('safetyMessage').hidden=true;get('formView').replaceChildren();get('findGuide').value='';findGuide();chosen.clear();refresh()};
 }
 if(get('formulation')&&location.hash==='#formulation')get('formulation').open=true;

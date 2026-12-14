@@ -2,10 +2,15 @@
  'use strict';
  // Retire drafts saved by earlier releases. No replacement storage.
  try {sessionStorage.removeItem('atlas-case-draft-v1')} catch {}
- // Follow references in this tab, even when viewed inside an Atlas reader.
+ // Keep the Atlas page available while reading external sources and PDFs.
+ function reference(link){
+   if(!/^https?:$/.test(link.protocol)||(link.origin===location.origin&&!/\.pdf$/i.test(link.pathname)))return false;
+   link.target='_blank';link.rel='noopener noreferrer';link.referrerPolicy='no-referrer';
+   return true;
+ }
  document.addEventListener('click',e=>{
    const link=e.target.closest?.('a[href]');
-   if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+   if(!link||reference(link)||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
    let outer=window;
    while(outer.frameElement?.closest('#resourceReader'))outer=outer.parent;
    const host=outer.document;
@@ -15,8 +20,7 @@
      if(outer!==window){e.preventDefault();e.stopPropagation();host.querySelector('#resourceReader').close()}
      return;
    }
-   const external=link.origin!==location.origin;
-   if(!menu&&!external)return;
+   if(!menu)return;
    if(outer===window&&!host.querySelector('#caseForm'))return;
    const destination=link.matches('.brand,.readerHome')?new URL('./',location.href).href:link.href;
    e.preventDefault();e.stopPropagation();
@@ -35,6 +39,8 @@
  };
  function scan(node){
    if(node.nodeType!==1)return;
+   if(node.matches('a[href]'))reference(node);
+   node.querySelectorAll('a[href]').forEach(reference);
    if(node.matches(fields))prepare(node);
    node.querySelectorAll(fields).forEach(prepare);
  }
