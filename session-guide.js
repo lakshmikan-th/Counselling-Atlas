@@ -110,14 +110,13 @@ function sorter(box,c){
  };
  }
 function review(p,c){
- const box=fold(p,'Diagnosis and referral · what to check');
+ const box=fold(p,'Assessment and referral · what to check');
  node(box,'p','A clinician can record an existing diagnosis or a question for assessment. Atlas cannot establish a diagnosis or assign a code. Urgency depends on current safety and medical needs.');
  row(box,'Start with the person',c.minor?'Check developmental milestones, play, language, learning and what has changed at home and school. Hear the child directly in a way they can use. Seek safe caregiver and teacher input with appropriate permission.':c.b===5?'Compare with their usual independence. Check hearing, vision, sleep, medicines and recent illness. Sudden confusion needs urgent medical assessment.':'Ask about onset, duration, distress, daily functioning, sleep, health, medicines and changes across settings. Check age and developmental history.');
  row(box,'Consider other explanations','Compare the pattern over time with their usual abilities and circumstances. Ask about stress, safety, grief, language, sensory needs and physical health. What evidence would change your view?');
  if([1,2,3].includes(c.support))row(box,'For a specialist assessment','For autism, explore communication, routines, interests and sensory experiences across development. For ADHD, explore attention, activity and impulse control since childhood across settings. These patterns may overlap. Seek a qualified assessment before applying a label.');
  row(box,'Reference check','Use the clinician’s own evaluation and the current manual required by your service. Keep reported diagnoses, unconfirmed possibilities and missing information separate.');
- const manuals=fold(box,'Open DSM-5-TR and ICD-11 resources');
- for(const [name,url] of refs.slice(7)){const a=node(manuals,'a',name+' ↗');a.href=url;a.rel='noreferrer'}
+ const assessment=node(box,'a','DSM-5-TR assessment resources · APA ↗');assessment.href=refs[7][1];assessment.rel='noreferrer';
  return box
 }
 function controls(p,settings,change){

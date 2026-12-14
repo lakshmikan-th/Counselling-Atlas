@@ -55,6 +55,7 @@ function sim(){
  if(r.tip){el(result,'strong','What stood out');el(result,'p','“'+r.cue+'” · '+r.tip)}
  else if(r.other.length)el(result,'p','More than one thing came up. Let them choose where to start.');
  if(!r.tip){const outline=el(result,'details','','sessionFold');el(outline,'summary','Session steps and activity');sessionGuide.plan(outline,c)}
+ symptomGuide(result,c);
  sessionGuide.review(result,c);
  if(r.other.length)el(result,'small','Other possible themes · '+r.other.join(' · '));
  }

@@ -32,3 +32,18 @@
 .sortConcerns input{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--edge);border-radius:8px;background:#151b21;color:var(--ink);font:1rem/1.5 Arial,sans-serif}
 .focusResult blockquote{font:italic 1.23rem/1.5 Georgia,serif;color:var(--mint);margin:12px 0 0}
 @media print{.sortConcerns,.focusResult{display:none!important}}
+
+#showSymptoms{color:var(--mint);font-size:1rem;white-space:normal}
+#reviewHelp{scroll-margin-top:18px}
+.symptomGuide{margin:18px 0;padding:clamp(14px,3vw,24px);background:#142227;border:1px solid #34534f;border-radius:14px;overflow-wrap:anywhere;min-width:0;line-height:1.5}
+.symptomGuide h2,.symptomGuide h3{margin:0 0 10px;color:var(--mint);font:650 1.18rem/1.4 Arial,sans-serif}
+.symptomGuide p,.symptomGuide li{font:400 1rem/1.55 Arial,sans-serif;margin:.45rem 0}
+.symptomGuide ul{padding-left:1.3em;margin:8px 0 12px}
+.symptomGuide .manualLinks{display:flex;gap:8px 20px;flex-wrap:wrap;margin:12px 0}
+.symptomGuide a{font-size:.97rem;text-decoration:underline;text-underline-offset:3px;color:var(--mint)}
+.symptomGuide label{display:block;margin:18px 0 12px}
+.symptomGuide select{display:block;width:100%;min-width:0;max-width:100%;font:1rem/1.5 Arial,sans-serif;margin:6px 0;padding:11px;border-radius:10px;color:var(--ink);background:#10161b}
+.manualGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin:12px 0}
+.manualGrid>div{padding:12px;background:#10161b;border-radius:10px}
+.manualGrid strong{color:var(--mint)}
+.symptomGuide small{display:block;color:var(--muted);font-size:.93rem;line-height:1.5}

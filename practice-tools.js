@@ -73,8 +73,13 @@ function profile(){
  return c
 }
 function updateReviewHelp(){
- const p=get('reviewHelp'),open=p.firstChild?.open;p.replaceChildren();
- const d=sessionGuide.review(p,profile());d.open=!!open;
+ const p=get('reviewHelp'),c=profile(),open=p.querySelector('details')?.open;
+ const key=[c.b,c.support,c.unclear,c.crisis].join('-');
+ if(p.dataset.context===key)return;
+ const topic=p.querySelector('select')?.value||0;
+ p.dataset.context=key;p.replaceChildren();
+ symptomGuide(p,c,topic);
+ sessionGuide.review(p,c).open=!!open;
 }
 function addButton(parent,t){
  const b=el('button','Add to discussion',parent);b.dataset.add=t.name;
@@ -116,7 +121,7 @@ function discuss(event){
  if(c.unclear){if(reading.tip)el('p','Select the client’s age above to check the fit.',out);return;}
  if(!reading.tip&&(c.minor||c.b===5||c.support&&c.support<6||c.many)){
  el('p',reading.reason,out);
- el('small','For assessment questions, open Diagnosis and referral above.',out);return;
+ el('small','See Signs and symptoms above, then open Assessment and referral.',out);return;
  }
  el('h3','Check before choosing',out);
  if(reading.tip){el('blockquote',reading.reply,out);el('p',reading.reason+' '+reading.tip,out);return}
@@ -182,6 +187,11 @@ function reviewSafety(){
  return !blocked;
 }
 if(get('caseForm')){
+ get('showSymptoms').onclick=()=>{
+  const target=get('reviewHelp');
+  target.scrollIntoView({block:'start'});
+  target.querySelector('select').focus({preventScroll:true});
+ };
  prompts.forEach((p,i)=>{const l=el('label',p,get('contextFields'));const input=el('textarea','',l);input.rows=2;input.id='context'+i});
  sessionGuide.sorter(get('priorities'),{fixed:true});
  sessionGuide.controls(get('sessionControls'),caseSettings,()=>{get('caseForm').oninput();findGuide();if(caseSettings.mode===2)get('safetyMessage').scrollIntoView({block:'start'})});
@@ -191,6 +201,6 @@ if(get('caseForm')){
  get('caseForm').oninput=e=>{get('discussion').replaceChildren();get('formView').replaceChildren();reviewSafety();updateReviewHelp()};
 
  reviewSafety();get('caseForm').onsubmit=discuss;get('findGuide').oninput=findGuide;
- get('caseForm').onreset=()=>{get('flowPanel').open=false;get('priorities').querySelector('.focusResult').replaceChildren();Object.assign(caseSettings,{age:0,support:0,mode:0});queueMicrotask(()=>{reviewSafety();updateReviewHelp()});get('discussion').replaceChildren();get('picker').hidden=false;get('safetyMessage').hidden=true;get('formView').replaceChildren();get('findGuide').value='';findGuide();chosen.clear();refresh()};
+ get('caseForm').onreset=()=>{delete get('reviewHelp').dataset.context;get('reviewHelp').replaceChildren();get('flowPanel').open=false;get('priorities').querySelector('.focusResult').replaceChildren();Object.assign(caseSettings,{age:0,support:0,mode:0});delete get('safetyMessage').dataset.state;setTimeout(()=>{reviewSafety();updateReviewHelp();findGuide()},0);get('discussion').replaceChildren();get('picker').hidden=false;get('safetyMessage').hidden=true;get('formView').replaceChildren();get('findGuide').value='';findGuide();chosen.clear();refresh()};
 }
 if(get('formulation')&&location.hash==='#formulation')get('formulation').open=true;

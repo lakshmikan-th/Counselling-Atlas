@@ -13,7 +13,7 @@ function sessionReview(){
  title('What the client wants');
  para(goal||'The goal has not been recorded. Ask what would make the conversation useful today.');
  if(values[14]||values[15]){title('Assessment notes');if(values[14])para('Recorded diagnosis as entered · '+values[14]);if(values[15])para('Still to check · '+values[15]);para('Verify the source and fit with a qualified professional. Atlas has not confirmed a diagnosis.')}
- sessionGuide.review(v,c);
+ const browse=el('button','View DSM-5-TR & ICD-11 symptoms',v);browse.type='button';browse.onclick=()=>get('showSymptoms').click();
  title('Working formulation · 5Ps');
  const questions=['What would the client most like to change?','What background or experiences might help us understand this?','What changed around the time this started?','What helps briefly but may make things harder later?','Who or what helps, even a little?'];
  [focus,background,trigger,cycle,support].forEach((x,i)=>{el('strong',prompts[i].split(' · ')[0],v);para(x||'To explore · '+questions[i])});
