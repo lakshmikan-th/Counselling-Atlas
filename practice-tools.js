@@ -63,7 +63,19 @@ const paths=[
  ['sleep|insomnia|waking up','Sleep diary','Patterns across several nights may help clarify the concern.','What differs between easier and harder nights?'],
  ['lonel|isolat|no friends|no support','Social connections map','The client may want to explore available or missing support.','Who feels accessible, and what kind of contact would actually help?']
 ];
-const chosen=new Set();
+const chosen=new Set(),caseSettings={};
+function profile(){
+ const c=sessionGuide.infer(get('story').value+' '+(get('context0')?.value||''),caseSettings);
+ const fields=[...get('priorities').querySelectorAll('input')];
+ c.fixed=true;c.focus=fields[1]?.value.trim();c.later=fields[2]?.value.trim();c.many=c.many||fields.some(x=>x.value.trim());
+ const extra=[...get('caseForm').querySelectorAll('textarea,#priorities input')].map(f=>f.value).join(' ');
+ c.crisis=c.crisis||sessionGuide.infer(extra).crisis;
+ return c
+}
+function updateReviewHelp(){
+ const p=get('reviewHelp'),open=p.firstChild?.open;p.replaceChildren();
+ const d=sessionGuide.review(p,profile());d.open=!!open;
+}
 function addButton(parent,t){
  const b=el('button','Add to discussion',parent);b.dataset.add=t.name;
  b.onclick=()=>{chosen.add(t);refresh()};
@@ -85,16 +97,27 @@ function refresh(){
 function findGuide(){
  const box=get('found'),q=get('findGuide').value.trim().toLowerCase();box.replaceChildren();if(!q)return;
  if(safetyTopics(q).length){el('p','Pause technique search and review safety directly. This field is for guide names and topics only.',box);link(box,'Safety guidance','learning.html#safety');return}
+ const c=profile();
+ if(c.minor||c.unclear||c.support&&c.support<6){
+ el('p','Search results below are general references. Check age, communication and training needs before use.',box);
+ }
  const names=new Set(paths.filter(([pattern])=>nonNegated(pattern,q)).map(x=>x[1]));
  const hits=guides.filter(t=>names.has(t.name)||[t.name,t.group,t.family,t.models,t.kind,t.summary,t.mindful?'mindfulness':''].join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(b.name.toLowerCase().includes(q))-Number(a.name.toLowerCase().includes(q)));
  if(!hits.length)el('p','No match. Try a shorter topic or a technique name.',box);
  for(const t of hits)row(box,t,false);
 }
 function discuss(event){
- event.preventDefault();if(!reviewSafety())return;const text=get('story').value.trim(),out=get('discussion');out.replaceChildren();get('picker').hidden=false;if(!text)return;
+ event.preventDefault();if(!reviewSafety()){get('safetyMessage').scrollIntoView({block:'start'});return}const text=get('story').value.trim(),out=get('discussion');out.replaceChildren();get('picker').hidden=false;if(!text)return;
+ get('formView').replaceChildren();
  const sentences=text.split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
  el('h2','Case discussion',out);el('h3','Case in the therapist’s words',out);el('blockquote',sentences.slice(0,2).join(' '),out);
- const reading=reflectLine(text);
+ const c=profile(),reading=sessionGuide.response(text,0,c);
+ if(!reading.tip)sessionGuide.plan(out,c);
+ if(c.unclear){if(reading.tip)el('p','Select the client’s age above to check the fit.',out);return;}
+ if(!reading.tip&&(c.minor||c.b===5||c.support&&c.support<6||c.many)){
+ el('p',reading.reason,out);
+ el('small','For assessment questions, open Diagnosis and referral above.',out);return;
+ }
  el('h3','Check before choosing',out);
  if(reading.tip){el('blockquote',reading.reply,out);el('p',reading.reason+' '+reading.tip,out);return}
  for(const [i,msg] of [[10,'What would they like from this conversation?'],[6,'What has changed in daily life?'],[9,'Safety is unknown. Check directly, even when no warning appears.']])if(!get('context'+i).value.trim())el('p',msg,out);
@@ -107,22 +130,25 @@ function discuss(event){
  if(options.length>1){el('h3','Compare the options',out);const list=el('ul','',out);for(const {t,question} of options){const row=el('li','',list);el('strong',t.name,row);row.append(' — '+t.summary+' To decide whether it fits, explore: '+question);}}
  for(const {t,idea,question,matches} of options){el('h3',t.name,out);addButton(out,t);if(matches.length)el('blockquote',matches[0],out);el('p',idea+' '+question,out);el('h4','How it could sound in session',out);el('p',t.prompt,out);el('p',t.special?'Specialised training required. Discuss this with a qualified supervisor before application.':t.steps[0],out);el('h4','When to pause',out);el('p',t.pause,out);link(out,'Compare with '+t.alt,'learning.html#compare-'+guides.indexOf(t));el('h4','Practice activity',out);el('p',t.drill,out);el('h4','Review together',out);el('p',t.check||'Ask what the client noticed, what was useful and what they would change next time.',out);const links=el('p','',out);link(links,'Illustrated guide',guideLink(t));links.append(' · ');link(links,'Practice worksheet','worksheets.html#sheet-'+slug(t.name));}
 }
-const prompts=['Presenting · What brings them here and what do they want?','Predisposing · What background might matter?','Precipitating · What changed recently?','Perpetuating · What may keep the difficulty going?','Protective · What strengths and supports are available?','Duration and frequency','Intensity and impact on daily life','What has already been tried?','Readiness, preferences and cultural context','Safety, safeguarding and consultation needs','Session goal in the client’s words','What did you say or try during the session?','How did the client respond? What helped or felt difficult?','Agreed next step and follow-up'];
+const prompts=['Presenting · What brings them here and what do they want?','Predisposing · What background might matter?','Precipitating · What changed recently?','Perpetuating · What may keep the difficulty going?','Protective · What strengths and supports are available?','Duration and frequency','Intensity and impact on daily life','What has already been tried?','Readiness, preferences and cultural context','Safety, safeguarding and consultation needs','Session goal in the client’s words','What did you say or try during the session?','How did the client respond? What helped or felt difficult?','Agreed next step and follow-up','Diagnosis already made by a clinician, if known · include source and DSM-5-TR or ICD-11 code only if verified','Possible explanations to assess · what still needs checking?'];
 function reviewSafety(){
- const box=get('safetyMessage'),topics=safetyTopics([...get('caseForm').querySelectorAll('textarea')].map(x=>x.value).join(' '));
- const blocked=topics.length>0;
- get('picker').hidden=!!blocked;box.hidden=!blocked;box.replaceChildren();
- if(blocked){get('discussion').replaceChildren();el('h3','Pause routine suggestions',box);el('p','Clarify the context directly, including timing and who is affected. If danger is immediate, contact local emergency services and follow your organisation’s urgent response protocol.',box);
- for(const [name,,message] of topics){el('strong',name,box);el('p',message,box)}link(box,'Safety guidance and sources','learning.html#safety');}
+ const box=get('safetyMessage'),c=profile(),blocked=c.crisis;
+ get('priorities').hidden=!c.many;get('picker').hidden=blocked;box.hidden=!blocked;
+ const key=blocked?'pause'+c.b:'clear';
+ if(box.dataset.state!==key){box.dataset.state=key;box.replaceChildren();if(blocked)sessionGuide.crisis(box,c)}
+ if(blocked)get('discussion').replaceChildren();
  return !blocked;
 }
 if(get('caseForm')){
  prompts.forEach((p,i)=>{const l=el('label',p,get('contextFields'));const input=el('textarea','',l);input.rows=2;input.id='context'+i});
- get('previewForm').onclick=()=>sessionReview();
- get('quickReview').onclick=()=>{get('formulation').open=true;get('previewForm').click();get('formView').scrollIntoView({block:'start'})};
- get('caseForm').oninput=e=>{get('discussion').replaceChildren();get('formView').replaceChildren();reviewSafety()};
+ sessionGuide.sorter(get('priorities'),{fixed:true});
+ sessionGuide.controls(get('sessionControls'),caseSettings,()=>{get('caseForm').oninput();findGuide();if(caseSettings.mode===2)get('safetyMessage').scrollIntoView({block:'start'})});
+ updateReviewHelp();
+ get('previewForm').onclick=()=>{get('discussion').replaceChildren();sessionReview()};
+ get('quickReview').onclick=()=>{get('formulation').open=true;get('previewForm').click();get(get('safetyMessage').hidden?'formView':'safetyMessage').scrollIntoView({block:'start'})};
+ get('caseForm').oninput=e=>{get('discussion').replaceChildren();get('formView').replaceChildren();reviewSafety();updateReviewHelp()};
 
  get('caseForm').onsubmit=discuss;get('findGuide').oninput=findGuide;
- get('caseForm').onreset=()=>{get('discussion').replaceChildren();get('picker').hidden=false;get('safetyMessage').hidden=true;get('formView').replaceChildren();get('findGuide').value='';findGuide();chosen.clear();refresh()};
+ get('caseForm').onreset=()=>{get('priorities').querySelector('.focusResult').replaceChildren();Object.assign(caseSettings,{age:0,support:0,mode:0});queueMicrotask(()=>{reviewSafety();updateReviewHelp()});get('discussion').replaceChildren();get('picker').hidden=false;get('safetyMessage').hidden=true;get('formView').replaceChildren();get('findGuide').value='';findGuide();chosen.clear();refresh()};
 }
 if(get('formulation')&&location.hash==='#formulation')get('formulation').open=true;

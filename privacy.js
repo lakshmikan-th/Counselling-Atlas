@@ -20,7 +20,7 @@
    if(outer===window&&!host.querySelector('#caseForm'))return;
    const destination=link.matches('.brand,.readerHome')?new URL('./',location.href).href:link.href;
    e.preventDefault();e.stopPropagation();
-   if(Array.from(host.querySelectorAll('#caseForm textarea')).some(f=>f.value.trim())&&!confirm('Leaving this page will clear your case notes. Continue?'))return;
+   if(Array.from(host.querySelectorAll('#caseForm textarea,#priorities input')).some(f=>f.value.trim())&&!confirm('Leaving this page will clear your case notes. Continue?'))return;
    outer.location.assign(destination);
  },true);
  const fields='textarea,input[type=search],input[type=text],input:not([type])';

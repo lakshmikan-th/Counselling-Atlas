@@ -19,6 +19,7 @@ const scenes=[
 ['Privacy and safety','My partner checks every message.','Is it private and safe to talk right now?','Invite them to our next session.','Check privacy before exploring possible coercion.','They’re beside me.','Tell me exactly what they do.','We can pause here. Would another time work?','Avoid exposing the person to further danger. Follow safeguarding guidance and use a safe channel.'],
 ['Rupture','You’re not listening either.','I’m sorry I missed you. What did I get wrong?','I was only trying to help.','Make room for correction without defending your intent.','You’re trying to fix everything.','Would you like me to simply listen for a while?','Let’s try another solution.','Check how the client wants you to respond.']
 ];
+const prefs={};
 const practice={line:'',reply:'',history:[],goal:0};
 function sim(){
  const modes=el(root,'div','','bar'),own=btn(modes,'My situation',()=>show(false)),examples=btn(modes,'Guided examples',()=>show(true)),area=el(root,'div');
@@ -26,6 +27,7 @@ function sim(){
  own.setAttribute('aria-pressed',!example);examples.setAttribute('aria-pressed',example);area.replaceChildren();
  if(example){guided(area);return}
  const intro=el(area,'p','Enter a fictional client’s words. Get a suggested reply or write your own first. Atlas matches English phrases locally and can miss context.','muted');
+ const holder=el(area,'div'),urgent=el(area,'div');
  const trail=el(area,'div','','turns');
  practice.history.forEach(([line,reply,suggestion],i)=>{const d=el(trail,'details','','fold');el(d,'summary','Exchange '+(i+1)+' · '+line.slice(0,52));el(d,'p','Client · '+line);el(d,'p','You · '+reply);if(suggestion)el(d,'p','Atlas · '+suggestion)});
  const box=el(area,'article'),goal=select(box,'What do you want to practise?',['Show I’m listening','Ask an open question','Offer a choice','Check I understood']);
@@ -43,13 +45,17 @@ function sim(){
  function invalidate(){lastSuggestion='';result.replaceChildren();suggest.disabled=!line.value.trim()}
  function showSuggestion(){
  invalidate();if(!line.value.trim())return;
- const r=reflectLine(line.value,practice.goal);
+ const c=learner();
+ if(c.crisis){showRisk();urgent.scrollIntoView({block:'start'});return}
+ const r=sessionGuide.response(line.value,practice.goal,c);
  if(r.risks.length){el(result,'strong','Pause for safety');for(const [,,message] of r.risks)el(result,'p',message);a(result,'Open safety guidance','#safety');return}
  lastSuggestion=r.reply;
  el(result,'small','Possible focus · '+r.topic);
  el(result,'blockquote',r.reply,'lead');el(result,'p',r.reason);
  if(r.tip){el(result,'strong','What stood out');el(result,'p','“'+r.cue+'” · '+r.tip)}
  else if(r.other.length)el(result,'p','More than one thing came up. Let them choose where to start.');
+ if(!r.tip){const outline=el(result,'details','','sessionFold');el(outline,'summary','Session steps and activity');sessionGuide.plan(outline,c)}
+ sessionGuide.review(result,c);
  if(r.other.length)el(result,'small','Other possible themes · '+r.other.join(' · '));
  }
  const changed=line.oninput;line.oninput=()=>{changed();invalidate()};invalidate();
@@ -57,14 +63,26 @@ function sim(){
  const reply=input('How would you reply?',practice.reply,'Use your own words. You can edit them after feedback.',x=>practice.reply=x,ownBox);
  const actions=el(ownBox,'div','','actions'),check=btn(actions,'Review my reply',review),feedback=el(ownBox,'div');
  check.className='primary';check.disabled=!line.value.trim()||!reply.value.trim();feedback.setAttribute('aria-live','polite');
+ function learner(){
+ const c=sessionGuide.infer(line.value,prefs);
+ if(!prefs.age&&!c.b&&!c.unclear&&practice.history.length){
+ const past=sessionGuide.infer(practice.history.map(x=>x[0]).join('. '),prefs);
+ if(past.b)Object.assign(c,{b:past.b,minor:past.minor,young:past.young});
+ }
+ return c
+ }
+ function showRisk(){const c=learner();urgent.replaceChildren();if(c.crisis)sessionGuide.crisis(urgent,c)}
+ sessionGuide.controls(holder,prefs,()=>{invalidate();feedback.replaceChildren();showRisk()});
+ line.addEventListener('input',showRisk);showRisk();
  goal.onchange=()=>{practice.goal=goal.selectedIndex;feedback.replaceChildren();invalidate()};
- btn(actions,'Clear practice',()=>{Object.assign(practice,{line:'',reply:'',history:[],goal:0});show(false)});
+ btn(actions,'Clear practice',()=>{Object.assign(prefs,{age:0,support:0,mode:0});Object.assign(practice,{line:'',reply:'',history:[],goal:0});show(false)});
  function review(){
  feedback.replaceChildren();
  const text=reply.value.trim(),client=line.value.trim(),risk=safetyTopics(client+' '+text);
- if(risk.length){el(feedback,'h3','Pause for a safety review');el(feedback,'p','These words may involve safety. Check the context directly before practising routine replies.');for(const [, ,message] of risk)el(feedback,'p',message);a(feedback,'Read safety guidance','#safety');return}
+ if(learner().crisis||risk.length||sessionGuide.infer(text).crisis){sessionGuide.crisis(feedback,learner());return}
  const info=el(feedback,'div','','response');
- const context=reflectLine(client);
+ const context=sessionGuide.response(client,practice.goal,learner());
+ if(learner().minor)el(info,'p','Use one short idea at a time. Could the child or teen answer in their preferred way, including without speaking?');
  if(context.tip){
  el(info,'h3','Does your reply fit what they asked for?');
  el(info,'p',context.reason);
@@ -144,7 +162,7 @@ function render(){
  if(key==='evidence')evidence();
  if(key==='stuck')for(const s of scenes){const b=card(root,s[0],'“'+s[1]+'”');const d=el(b,'details');el(d,'summary','Show an example response');el(d,'p',s[[2,3,2,3,2,3,2,2][scenes.indexOf(s)]]);el(d,'small',s[4]);btn(b,'Practise with this line',()=>{practice.line=s[1];practice.reply='';location.hash='simulate'})}
  if(pages[key])for(const [title,txt] of pages[key])card(root,title,txt);
- if(key==='safety')refs();
+ if(key==='safety'){sessionGuide.crisis(root,sessionGuide.infer(''));refs()}
  if(key==='road')a(root,'Build a 5Ps formulation ↗','case.html#formulation');
  if(key==='supervision'){
  el(root,'p','Reflect on a fictional case. These fields clear when you switch topics or reload. Use approved clinical systems for records.');

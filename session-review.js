@@ -5,13 +5,15 @@ function sessionReview(){
  const focus=present||story;
  const title=x=>el('h3',x,v),para=x=>el('p',x,v);
  if(!story&&!values.some(Boolean)){para('Add a short discussion or a formulation note to start your review.');return}
- const safe=reviewSafety();
+ const safe=reviewSafety(),c=profile();
  title('Session review');el('small','Based on your notes. Check each interpretation with the client. Blank fields are left open.',v);
  if(!safe){para('Pause routine planning. Review the safety guidance and your service’s procedures before continuing.');link(v,'Read safety guidance','learning.html#safety')}
  if(story)el('blockquote',story,v);
- if(!safe)return;
+ if(!safe){get('safetyMessage').scrollIntoView({block:'start'});return}
  title('What the client wants');
  para(goal||'The goal has not been recorded. Ask what would make the conversation useful today.');
+ if(values[14]||values[15]){title('Assessment notes');if(values[14])para('Recorded diagnosis as entered · '+values[14]);if(values[15])para('Still to check · '+values[15]);para('Verify the source and fit with a qualified professional. Atlas has not confirmed a diagnosis.')}
+ sessionGuide.review(v,c);
  title('Working formulation · 5Ps');
  const questions=['What would the client most like to change?','What background or experiences might help us understand this?','What changed around the time this started?','What helps briefly but may make things harder later?','Who or what helps, even a little?'];
  [focus,background,trigger,cycle,support].forEach((x,i)=>{el('strong',prompts[i].split(' · ')[0],v);para(x||'To explore · '+questions[i])});
@@ -45,9 +47,9 @@ function sessionReview(){
  if((hurt||missed||mismatch)&&plan)para('Before carrying out the agreed plan, check whether they still want it after this experience.');
  title('What might you be missing?');
  para(cycle?'Think of a time when “'+cycle+'” did not happen. What was different? Could pressure at home, work or school explain part of the pattern?':'What else could explain what happened? Ask what was going on around them before drawing a conclusion.');
- const r=reflectLine([story,present].filter(Boolean).join('. '),1);
- if(focus&&!hurt&&!quiet&&!missed&&!mismatch&&!r.risks.length){title('A possible follow-up');el('blockquote',r.reply,v);para(r.reason);}
- if(chosen.size&&!hurt&&!mismatch&&!missed&&!quiet&&!r.tip){title('Techniques selected for discussion');for(const t of chosen){el('strong',t.name,v);para(t.summary+' '+t.pause);para('Review together · '+t.follow)}}
+ const r=sessionGuide.response([story,present].filter(Boolean).join('. '),1,c);if(!hurt&&!quiet&&!missed&&!mismatch&&!r.tip)sessionGuide.plan(v,c);
+ if(focus&&(!c.minor||r.tip)&&!hurt&&!quiet&&!missed&&!mismatch&&!r.risks.length){title('A possible follow-up');el('blockquote',r.reply,v);para(r.reason);}
+ if(!c.minor&&!c.unclear&&chosen.size&&!hurt&&!mismatch&&!missed&&!quiet&&!r.tip){title('Techniques selected for discussion');for(const t of chosen){el('strong',t.name,v);para(t.summary+' '+t.pause);para('Review together · '+t.follow)}}
  title(hurt||mismatch||missed?'Plan to check together':'Next session');para(plan||'No agreed plan recorded. Ask what the client wants to revisit and how you will check whether it helped.');
  const gaps=[!focus&&questions[0],!goal&&'What would the client like to take away?',!impact&&'How is this affecting everyday life?',!cycle&&questions[3],!support&&questions[4],!response&&'How did the client experience your response?',!preference&&'What would make the next conversation more comfortable?'].filter(Boolean);
  if(gaps.length){el('strong','Open questions',v);const ul=el('ul','',v);gaps.slice(0,3).forEach(x=>el('li',x,ul))}

@@ -61,7 +61,7 @@ function draw(){
  count.textContent='Technique '+(state.i+1)+' of '+all.length;progress.value=state.i+1;prev.disabled=!state.i;next.textContent=state.i===all.length-1?'Start new round ↻':quiz?'Next scenario →':'Next experiment →';totals();
  if(quiz){
  const custom=difficulty===0&&window.specialQuestions.find(q=>q[1][q[2]]===t.name);
- el(panel,'div',['WHICH GUIDE DOES THIS ILLUSTRATE?','WHICH GUIDE HAS THIS AIM?','WHICH GUIDE MATCHES THIS EXCHANGE?','WHAT WOULD YOU DO NEXT?'][difficulty],'tag');
+ el(panel,'div',['Which technique do you recognise?','Which technique fits this goal?','Which technique fits this conversation?','What would you do next?'][difficulty],'mainAsk');
  if(difficulty===3){
  el(panel,'p',t.name+' · '+t.summary);
  const challenge=t.special?['A trainee wants to try this independently after reading the guide.','Pause and discuss competence, supervision and suitability.','Practise it with the next client.','A written guide cannot establish competence. '+t.pause]:[
@@ -102,12 +102,12 @@ function draw(){
  ['The client replies “'+t.reply+'” How would you respond?',t.repair],
  ['When might you choose this instead of “'+window.simpleGoals[t.alt]+'”?','The first idea is to '+window.simpleGoals[t.name].toLowerCase()+'. The other is to '+window.simpleGoals[t.alt].toLowerCase()+'. Ask which feels more useful today.'],
  ['The client says “I feel like a failure because this didn’t work.” How could you show you hear their disappointment without calling them a failure?','It sounds disappointing to have put in that effort. What was the hardest part? '+t.follow]
- ][difficulty];el(panel,'p',t.example||t.summary);el(panel,'p',task,'lead');const lab=el(panel,'label','What would you say?');el(lab,'textarea').rows=3;
+ ][difficulty];el(panel,'p',t.example||t.summary);el(panel,'p',task,'mainAsk');const lab=el(panel,'label','What would you say?');el(lab,'textarea').rows=3;
  const show=button(panel,'Show an example',()=>{show.hidden=true;el(panel,'p',sample,'response');resources(panel,t)});return;
  }
- if(a){el(panel,'strong',a.name);el(panel,'p',a.situation,'lead');cleanup=window.runSpecial(a,el(panel,'div','','options'),el(panel,'div','','response'))}
+ if(a){el(panel,'strong',a.name);el(panel,'p',a.situation,'mainAsk');cleanup=window.runSpecial(a,el(panel,'div','','options'),el(panel,'div','','response'))}
  else{
- if(t.example)el(panel,'p',t.example,'lead');el(panel,'p','Imagine you’re talking to someone about this. How would you explain it in your own words?');
+ if(t.example)el(panel,'p',t.example,'lead');el(panel,'p','Imagine you’re talking to someone about this. How would you explain it in your own words?','mainAsk');
  const task=el(panel,'details');task.open=true;
  el(task,'summary','What comes next?');
  el(task,'p','Start here. '+t.steps[0]);
