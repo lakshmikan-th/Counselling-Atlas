@@ -12,8 +12,7 @@ const slug=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').repla
 const points=(a,r)=>[Math.cos(a*Math.PI/180)*r,Math.sin(a*Math.PI/180)*r];
 const pos=(a,r)=>points(a,r).join(' ');
 let scope='',filter='All',current=null,step=0,showAllFilms=false,previousFocus=null;
-let saved=new Set();
-try{saved=new Set(JSON.parse(localStorage.getItem('atlas-saved')||'[]'));document.documentElement.classList.toggle('light',localStorage.getItem('atlas-theme')==='light')}catch{}
+try{document.documentElement.classList.toggle('light',localStorage.getItem('atlas-theme')==='light')}catch{}
 const colours=()=>document.documentElement.classList.contains('light')?darkInk:palette;
 const baseGroups=['Sensory orientation','Sensory orientation','Sensory orientation','Sensory orientation','Body awareness','Body awareness','Exploring thoughts','Exploring thoughts','Exploring thoughts','Exploring thoughts','Managing worry','Stepping back','Planning activity','Planning activity','Planning activity','Planning activity','Finding solutions','Testing predictions','Naming feelings','Accepting feelings','Accepting feelings','Self-compassion','Coping with distress','Self-compassion','Listening skills','Listening skills','Listening skills','Listening skills','Listening skills','Assertive communication','Clarifying values','Clarifying values','Clarifying values','Motivation','Living your values','Clarifying values'];
 data.slice(0,36).forEach((t,i)=>t.group??=baseGroups[i]);
@@ -94,10 +93,6 @@ function renderIndex(){
  $('matches').textContent=hits.length+' of '+data.length;
  $('results').innerHTML=hits.map(t=>'<div class="fitRow"><button class="entry" style="--t:'+colours()[families.indexOf(t.family)]+'" data-route="'+routeFor(t)+'"><small>'+esc(t.family)+' · '+esc(t.group)+' · '+t.kind+(t.special?' · Specialised training required':'')+'</small><strong>'+esc(t.name)+'</strong>'+($('definitions').checked?'<span>'+esc(t.summary)+'</span>':'')+'</button>'+fitNotes(t)+'</div>').join('')||'<p>No techniques match these filters.</p>';
 }
-function renderSaved(){
- $('count').textContent=saved.size;
- $('savedList').innerHTML=data.filter(t=>saved.has(t.name)).map(chip).join('')||'<p>Open a technique and select <strong>Save technique</strong> to add it here.</p>';
-}
 function renderFilms(){
  const featured=families.map(f=>films.find(v=>data.find(t=>t.name===v.name)?.family===f)).filter(Boolean);
  $('films').innerHTML=(showAllFilms?films:featured).map(v=>'<button class="film" data-route="video-'+slug(v.name)+'"><img loading="lazy" src="'+esc(v.poster)+'" alt=""><strong>'+esc(v.name)+'</strong><small>▶ Watch role-play</small></button>').join('');
@@ -129,7 +124,7 @@ function guideBody(t){
  fold('Demonstrate · A short conversation',demo)+fold('Apply · '+t.steps.length+' illustrated steps',steps)+fold('Practise · Activities and worksheets',practise)+
  '<h3 id="outcome" tabindex="-1">Review</h3>'+para(t.follow)+'<strong>Common mistake</strong>'+para(t.mistake)+
  fold('References',source(t.source,t.url)+(t.sequenceUrl&&t.url!==t.sequenceUrl?'<p>'+source(t.sequenceSource,t.sequenceUrl)+'</p>':'')+para(t.review+'. '+(t.sequenceSource?'Walkthrough reference listed.':'Practice summary only.')+' Teaching examples are illustrative. Checking source access does not verify effectiveness.'))+
- '<div class="bottom"><button id="save">'+(saved.has(t.name)?'Remove from saved':'Save technique')+'</button><button data-route="family-'+slug(t.family)+'">'+esc(t.family)+' family</button></div>';
+ '<div class="bottom"><span id="saveControl"></span><button data-route="family-'+slug(t.family)+'">'+esc(t.family)+' family</button></div>';
 }
 function resolvePanel(key){
  if(key.startsWith('activity-')){const a=window.sessionActivities.find(x=>'activity-'+slug(x.title)===key);if(a)return {type:'activity',a}}
@@ -147,7 +142,7 @@ function openPanel(item){
  if(t){
   $('family').textContent=t.family+' / '+t.group;$('title').textContent=t.name;
   if(type==='video'){body.innerHTML='<p>Illustrated practice dialogue</p>'+filmHtml(videos.get(t.name))+'<button data-route="'+routeFor(t)+'">Open the step-by-step guide</button>'}
-  else{step=0;body.innerHTML=guideBody(t);renderStep();}
+  else{step=0;body.innerHTML=guideBody(t);renderStep();window.atlasAccount?.renderControl();}
  }else if(type==='activity'){
   $('family').textContent=item.a.family+' / '+item.a.minutes+' min';$('title').textContent=item.a.title;window.showActivity(item.a,body);
  }else if(type==='about'){
@@ -178,7 +173,6 @@ document.addEventListener('click',e=>{
  switch(b.id){
  case 'prev':if(step>0){step--;renderStep()}break;
  case 'next':if(step<current.t.steps.length-1){step++;renderStep()}else $('outcome').focus();break;
- case 'save':{const n=current.t.name;if(saved.has(n))saved.delete(n);else saved.add(n);try{localStorage.setItem('atlas-saved',JSON.stringify([...saved]))}catch{}b.textContent=saved.has(n)?'Remove from saved':'Save technique';renderSaved();break}
  case 'theme':document.documentElement.classList.toggle('light');try{localStorage.setItem('atlas-theme',document.documentElement.classList.contains('light')?'light':'dark')}catch{}drawWheel();renderIndex();break;
  case 'allWheel':scope='';drawWheel();break;
  case 'moreFilms':showAllFilms=!showAllFilms;renderFilms();break;
@@ -211,4 +205,4 @@ document.addEventListener('keydown',e=>{
 });
 $('search').oninput=renderIndex;$('videoOnly').onchange=renderIndex;$('definitions').onchange=renderIndex;
 document.querySelectorAll('.total').forEach(el=>el.textContent=data.length);
-window.addEventListener('hashchange',route);drawWheel();renderIndex();renderSaved();renderFilms();window.initPractice();window.initActivities();route();
+window.addEventListener('hashchange',route);drawWheel();renderIndex();renderFilms();window.initPractice();window.initActivities();route();

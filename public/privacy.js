@@ -14,6 +14,14 @@
    let outer=window;
    while(outer.frameElement?.closest('#resourceReader'))outer=outer.parent;
    const host=outer.document;
+   if(link.classList.contains('authLink')){
+     const drafts=host.querySelectorAll('#caseForm textarea,#priorities input,.noteBuilder textarea,#sheet textarea');
+     if(Array.from(drafts).some(f=>f.value.trim())&&!confirm('Leaving to change accounts will clear this page’s draft. Continue?')){
+       e.preventDefault();
+       e.stopPropagation();
+     }
+     return;
+   }
    const menu=link.closest('header,.readerHome');
    const isCase=link.origin===location.origin&&/\/case(?:\.html)?\/?$/.test(link.pathname);
    if(isCase&&host.querySelector('#caseForm')){

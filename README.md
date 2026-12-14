@@ -4,19 +4,26 @@ A practice site for exploring 192 counselling techniques, comparing responses an
 
 ## Preview your changes
 
-Download the repository as a ZIP and extract it. Open `index.html` in a browser. For a local web server, run the following command in the extracted folder and open [the preview](http://127.0.0.1:8000).
+Use Node 22.13 or newer. From the repository root, run the following commands to prepare a private local test database and start the development server.
 
 ```sh
-python -m http.server 8000 --bind 127.0.0.1
+npm ci
+npm run build
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_saved_techniques.sql
+npm run dev
 ```
+
+Run the database command once on a new checkout. Open the local URL shown by the development server. Local sign-in uses a test identity. The [published Atlas](https://counselling-atlas-wheel.frozengeode128.chatgpt.site/) uses ChatGPT sign-in and keeps saved technique IDs under the authenticated account. Case and therapist drafts stay in the page.
 
 ## Work together
 
 Create a branch for each change. Test the wheel, worksheets and case navigation, then open a pull request for review. Include only fictional examples. Keep private information out of code, screenshots, issues and comments.
 
-This repository starts from the Atlas sandbox. Changes here do not automatically publish to either hosted site.
+Each hosted site has its own sign-in and storage. GitHub changes require a separate deployment.
 
 ## Find the code
+
+The browser files below are in `public/`. The account API lives in `app/api/saved/`, with access checks in `app/saved-techniques.ts` and database migrations in `drizzle/`.
 
 - The home page uses `index.html`, `app.js` and `style.css`.
 - The technique guides use `data.js`, the catalogue scripts and `review.js`.

@@ -1,0 +1,58 @@
+header { flex-wrap:wrap; align-items:center }
+header .brand { width:auto; flex-shrink:0 }
+header nav { flex:1 1 auto; justify-content:flex-end; gap:.65rem .95rem }
+#account { position:relative; margin-inline-start:auto; font:600 .95rem/1.4 Arial,sans-serif }
+#account summary, #signIn, #savedSignIn, .bottom #saveControl .authLink {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:2rem;
+  border:1px solid var(--mint);
+  padding:.5rem 1rem;
+  text-decoration:none;
+  background:var(--mint);
+  color:var(--bg);
+  cursor:pointer;
+  white-space:nowrap;
+}
+#account summary { background:transparent; color:var(--mint); gap:.65rem; list-style:none }
+#account summary::-webkit-details-marker { display:none }
+#account summary::after {
+  content:"";
+  width:.42rem;
+  height:.42rem;
+  border-right:2px solid;
+  border-bottom:2px solid;
+  transform:translateY(-.1rem) rotate(45deg);
+}
+#account details[open] summary::after { transform:translateY(.1rem) rotate(225deg) }
+.accountMenu {
+  position:absolute;
+  top:calc(100% + .6rem);
+  right:0;
+  width:min(19rem,90vw);
+  padding:.65rem;
+  z-index:10;
+  border-radius:1rem;
+  color:var(--ink);
+  border:1px solid var(--edge);
+  background:var(--panel);
+  box-shadow:0 .7rem 2rem #0003;
+}
+.accountMenu > * { display:block; padding:.75rem; overflow-wrap:anywhere }
+.accountMenu strong { border-bottom:1px solid var(--edge); font-weight:500; color:var(--soft) }
+.accountMenu a:hover { background:var(--bg); border-radius:.55rem }
+#saveControl small { display:block; max-width:30ch; margin-top:.5rem }
+#saveControl button:disabled { cursor:wait }
+#mine #savedMessage { margin:.8rem 0 1.2rem; max-width:66ch; color:var(--soft) }
+#legacySaves { border-top:1px solid var(--edge); margin-top:1.2rem; padding-block:.6rem }
+#savedList:empty { display:none }
+@media(max-width:1280px){
+  header nav { order:3; flex-basis:100%; justify-content:flex-start; gap:.65rem 1rem }
+}
+@media(max-width:520px){
+  header { gap:.75rem; padding-block:.9rem }
+  header .brand { gap:.4rem; font-size:1rem }
+  #account summary,#signIn { padding:.45rem .75rem }
+  .bottom { flex-wrap:wrap }
+}

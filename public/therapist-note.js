@@ -1,5 +1,6 @@
 (() => {
   const root = document.querySelector('.noteBuilder');
+  root.setAttribute('translate', 'no');
   const toggle = document.getElementById('showNote');
   const ideas = [
     ['Worry', 'Map one worry together. Circle what is within reach today.', 'Notice one worry this week and write down what helped you respond.', 'Which worries took less of your attention?'],
