@@ -69,5 +69,3 @@ html{scroll-behavior:auto}header{width:min(1280px,94%)}nav{gap:16px}nav a,.intro
 #activities .act-tools label{min-width:0}
 #activities .act-tools :is(select,input){width:100%;min-width:0;height:44px;border-radius:12px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit;text-overflow:ellipsis}
 @media(max-width:820px){#activities .act-tools{grid-template-columns:1fr}}
-
-.branch:is(.under-pointer,:focus-visible) .inner-sector{fill-opacity:.20}.inner-sector{cursor:pointer;pointer-events:all}

@@ -43,7 +43,62 @@
 .symptomGuide a{font-size:.97rem;text-decoration:underline;text-underline-offset:3px;color:var(--mint)}
 .symptomGuide label{display:block;margin:18px 0 12px}
 .symptomGuide select{display:block;width:100%;min-width:0;max-width:100%;font:1rem/1.5 Arial,sans-serif;margin:6px 0;padding:11px;border-radius:10px;color:var(--ink);background:#10161b}
-.manualGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin:12px 0}
-.manualGrid>div{padding:12px;background:#10161b;border-radius:10px}
-.manualGrid strong{color:var(--mint)}
 .symptomGuide small{display:block;color:var(--muted);font-size:.93rem;line-height:1.5}
+
+.symptomGuide .ageCue {color:var(--mint)}
+.symptomFilters {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  gap:.8rem;
+  margin:1rem 0 .6rem;
+}
+.symptomGuide .symptomFilters label {min-width:0;margin:0;font:600 1rem/1.5 Arial,sans-serif}
+.symptomGuide .symptomFilters :is(input,select),.diagnosisRecord textarea {
+  display:block;
+  width:100%;
+  min-width:0;
+  margin:.35rem 0 0;
+  border:1px solid #466561;
+  background-color:#10161b;
+  color:var(--ink);
+  border-radius:.65rem;
+  font:400 1rem/1.5 Arial,sans-serif;
+  padding:.625rem .75rem;
+}
+.symptomGuide .symptomFilters :is(input,select) {height:3rem}
+.symptomGuide :is(.symptomFilters,.diagnosisRecord) select {
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:right 1.1rem center,right .8rem center;
+  background-size:.34rem .34rem;
+  background-repeat:no-repeat;
+  padding-right:2.2rem;
+  text-overflow:ellipsis;
+}
+.comparisonCount {display:flex;align-items:center;justify-content:space-between;min-height:2.7rem;color:var(--muted);font-size:.95rem}
+.comparisonCount button {padding:.35rem .8rem;color:var(--mint);font:inherit}
+.comparisonScroll {
+  max-height:clamp(20rem,58vh,42rem);
+  overflow:auto;
+  border:1px solid #395451;
+  background:#10161b;
+  border-radius:.8rem;
+  scrollbar-color:#648580 #10161b;
+}
+.symptomGuide [hidden] {display:none!important}
+.comparisonScroll:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
+.comparisonScroll table {width:100%;table-layout:fixed;border-spacing:0;text-align:left;font:400 1rem/1.55 Arial,sans-serif}
+.comparisonScroll :is(td,th) {vertical-align:top;padding:.85rem 1rem;white-space:normal;overflow-wrap:anywhere}
+.comparisonScroll thead th {position:sticky;top:0;background:#24413f;color:#dcfff2;z-index:1;letter-spacing:.025em;text-align:left}
+.comparisonScroll tbody th {color:var(--mint);background:#1b2a30;font-size:1.08rem;text-align:left;padding-block:.7rem}
+.comparisonScroll :is(th,td)+:is(th,td) {border-left:1px solid #35504c}
+.comparisonScroll .compareNotes {padding-top:0}
+.symptomGuide summary {font-weight:600;color:var(--mint);cursor:pointer}
+.symptomGuide>.manualSources,.symptomGuide>.diagnosisRecord {margin:1rem 0 0;padding:0;border:0}
+.symptomGuide .manualLinks a {margin:0}
+@media(max-width:540px){
+  .symptomGuide {padding:.75rem}
+  .comparisonScroll :is(td,th) {padding:.6rem .48rem;hyphens:auto;line-height:1.45}
+  .comparisonScroll {max-height:62vh}
+  .symptomGuide .symptomFilters {gap:.55rem}
+}

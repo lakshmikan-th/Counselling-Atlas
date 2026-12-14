@@ -73,21 +73,6 @@
    parent.append(el('strong',name),el('p',body))
   }
   window.initPractice=()=>{
-   const note=section('habits','Therapist note','Plan one manageable next step together. This draft lasts until the page is reloaded.');
-   if(note){
-    const focus=el('label','What does the client want to work on next time?');
-    focus.append(el('textarea'));note.append(focus);
-    const plans=[
-     ['Try together today', ['Choose together','Draw or describe one difficult moment.','Practise the opening line of a conversation.','Break a task into two small steps.']],
-     ['Optional practice at home', ['Choose together','Notice one time the difficulty feels easier.','Try the agreed first step once.','Draw or write what helped.','Skip home practice this week.']]
-    ];
-    for(const [title,choices] of plans){
-     const label=el('label',title),pick=el('select');
-     choices.forEach(choice=>pick.add(new Option(choice,choice)));label.append(pick);note.append(label);
-    }
-    const follow=el('label','What did the client choose, and what will you ask about next time?');
-    follow.append(el('textarea'));note.append(follow);
-   }
    practiceTools('families','What might I be overlooking?','Compare overlapping signs. These are prompts for discussion, not diagnostic tests. Check safety first.',compareRows,(card,[,same,a,b,q,caution,url])=>{
     item(card,'What can look similar',same);item(card,'What to listen for',a);card.append(el('p',b));
     item(card,'What you could ask','“'+q+'”');item(card,'What to check before deciding',caution);

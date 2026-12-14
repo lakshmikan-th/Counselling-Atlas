@@ -75,13 +75,17 @@ function profile(){
  c.crisis=c.crisis||sessionGuide.infer(extra).crisis;
  return c
 }
+let updateSymptoms;
 function updateReviewHelp(){
- const p=get('reviewHelp'),c=profile(),open=p.querySelector('details')?.open;
+ const p=get('reviewHelp'),c=profile();
  const key=[c.b,c.support,c.unclear,c.crisis].join('-');
  if(p.dataset.context===key)return;
- const topic=p.querySelector('select')?.value||0;
- p.dataset.context=key;p.replaceChildren();
- symptomGuide(p,c,topic);
+ p.dataset.context=key;
+ if(!p.querySelector('.symptomGuide'))updateSymptoms=symptomGuide(p,c);
+ else updateSymptoms(c);
+ const previous=p.querySelector(':scope > details');
+ const open=previous?.open;
+ previous?.remove();
  sessionGuide.review(p,c).open=!!open;
 }
 function addButton(parent,t){
@@ -193,7 +197,7 @@ if(get('caseForm')){
  get('showSymptoms').onclick=()=>{
   const target=get('reviewHelp');
   target.scrollIntoView({block:'start'});
-  target.querySelector('select').focus({preventScroll:true});
+  target.querySelector('input[type=search]').focus({preventScroll:true});
  };
  prompts.forEach((p,i)=>{const l=el('label',p,get('contextFields'));const input=el('textarea','',l);input.rows=2;input.id='context'+i});
  sessionGuide.sorter(get('priorities'),{fixed:true});

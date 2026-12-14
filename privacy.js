@@ -21,10 +21,13 @@
      return;
    }
    if(!menu)return;
-   if(outer===window&&!host.querySelector('#caseForm'))return;
+   if(outer===window&&!host.querySelector('#caseForm')){
+     if(link.pathname!==location.pathname&&Array.from(document.querySelectorAll('.noteBuilder textarea')).some(f=>f.value.trim())&&!confirm('Leaving will clear your therapist note. Continue?'))e.preventDefault();
+     return;
+   }
    const destination=link.matches('.brand,.readerHome')?new URL('./',location.href).href:link.href;
    e.preventDefault();e.stopPropagation();
-   if(Array.from(host.querySelectorAll('#caseForm textarea,#priorities input')).some(f=>f.value.trim())&&!confirm('Leaving this page will clear your case notes. Continue?'))return;
+   if(Array.from(host.querySelectorAll('#caseForm textarea,#priorities input,.noteBuilder textarea')).some(f=>f.value.trim())&&!confirm('Leaving this page will clear your case notes. Continue?'))return;
    outer.location.assign(destination);
  },true);
  const fields='textarea,input[type=search],input[type=text],input:not([type])';
