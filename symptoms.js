@@ -103,6 +103,23 @@ const topics=[
  'Compare with the person’s previous abilities. Check hearing, mood, sleep and medicines. Sudden confusion or new weakness is a medical emergency.',
  who+'dementia']
 ];
+// Plain-language comparisons, in the same order as the named topics above.
+const features=[
+ ['Look for five or more symptoms in the same two weeks, including low mood or loss of interest. Ask what has changed from usual.','A depressive episode usually lasts at least two weeks. Explore mood, interest, thinking, energy and body changes together with their impact.'],
+ ['Hard-to-control worry about several areas on most days for at least six months. Ask about tension, irritability, fatigue and sleep.','Broad worry or a persistent sense of apprehension lasts at least several months, more days than not. Ask how tension and worry interfere with life.'],
+ ['Repeated unexpected panic attacks. At least one is followed by a month or more of worry about another attack or changes such as avoiding travel.','Repeated unexpected attacks, followed by persistent concern about another attack or behaviour aimed at preventing one. Explore disruption to daily life.'],
+ ['Several symptoms must have been present before age 12. Look for persistent difficulty sustaining attention or controlling activity and impulses across at least two settings.','Look for a persistent pattern outside what is expected for age, beginning during development with evidence before age 12. Ask how demands and support change its expression across settings.'],
+ ['Explore social reciprocity, nonverbal communication and relationships, alongside at least two kinds of restricted or repetitive behaviour, interests or sensory responses.','Explore persistent differences in reciprocal social communication and restricted, repetitive or inflexible patterns. Ask how these have appeared across development and affected daily life.'],
+ ['Unwanted recurring thoughts or rituals, or both, consume time or cause substantial distress or impairment. Ask about silent rituals as well as visible ones.','Explore persistent obsessions or compulsions, including repeated mental acts. Ask how much time they take, how distressing they are and what they interrupt.'],
+ ['After qualifying trauma, explore intrusion, avoidance, changes in mood or beliefs, and heightened reactivity. The pattern lasts more than a month. There are age-specific criteria for young children.','Explore three core features after an extremely threatening or horrific event: reliving it as happening now, avoiding reminders and a continuing sense of current threat. Symptoms persist for at least several weeks and impair functioning.'],
+ ['Bipolar I requires a manic episode. For bipolar II, explore past hypomania and major depression with no history of mania. Ask about distinct changes in energy, sleep and judgement.','Type I includes a history of mania or a mixed episode. Type II includes hypomania and a depressive episode without a manic or mixed episode. Establish a timeline.'],
+ ['For schizophrenia, explore delusions, hallucinations and disorganised speech alongside changes in motivation or behaviour. Continuous signs span at least six months.','For schizophrenia, characteristic symptoms must usually be present for at least one month. Ask about experiences of control, beliefs, perception and disorganised thinking. Other psychotic disorders have different requirements.'],
+ ['Explore an enduring pattern across relationships, identity, emotion regulation and impulsivity. A single episode of distress gives insufficient history.','First consider enduring difficulties in self and interpersonal functioning and assess severity. A borderline pattern can be specified when its requirements are met.'],
+ ['For example, in anorexia nervosa ask about restriction, significantly low weight, fear of weight gain or behaviour preventing gain, and how weight or shape is experienced.','For anorexia nervosa, explore low weight or qualifying rapid weight loss, behaviours that maintain low weight, and the importance or perception of weight and shape. Assess growth in children.'],
+ ['For a substance use disorder, explore impaired control, effects on daily roles, risky use and physical adaptation over a 12-month period. Requirements depend on the substance.','Distinguish a harmful pattern of use from dependence. For dependence, explore loss of control, rising priority of use and physical features such as withdrawal.'],
+ ['For insomnia disorder, sleep difficulty occurs at least three nights a week for at least three months despite sufficient opportunity, with daytime distress or impairment.','For chronic insomnia, explore difficulty falling or staying asleep despite opportunity, several times a week for at least three months, with daytime consequences.'],
+ ['For major neurocognitive disorder, establish significant decline from previous ability that interferes with independence. Ask which everyday tasks now need help.','For dementia, establish an acquired decline in several areas of thinking that interferes with independence. Ask about the course and obtain a history from someone familiar when appropriate.']
+];
 window.symptomGuide=function(p,c,selected=0){
  const el=(parent,tag,text,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=text||'';parent.append(n);return n};
  const link=(parent,name,url)=>{const a=el(parent,'a',name+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'};
@@ -118,6 +135,11 @@ window.symptomGuide=function(p,c,selected=0){
  select.add(new Option('General signs to explore','0'));
  topics.forEach(([name],i)=>select.add(new Option(name,String(i+1))));
  select.value=String(selected);
+ const status=el(section,'details');el(status,'summary','Diagnosis recorded by the clinician');
+ const state=el(status,'label','Current status'),pick=el(state,'select');
+ ['Not assessed','Under assessment','Previously diagnosed','Clinician confirmed'].forEach(x=>pick.add(new Option(x)));
+ const record=el(status,'label','Diagnosis and source, if known');el(record,'textarea');
+ status.oninput=e=>e.stopPropagation();
  const content=el(section,'div');content.setAttribute('aria-live','polite');
  select.oninput=e=>e.stopPropagation();
  function render(){
@@ -130,11 +152,12 @@ window.symptomGuide=function(p,c,selected=0){
   if(topic){
    const grid=el(content,'div','','manualGrid');
    for(const [name,value] of [['DSM-5-TR',topic[1]],['ICD-11',topic[2]]]){
-    const cell=el(grid,'div');el(cell,'strong',name);el(cell,'p',value);
+    const cell=el(grid,'div');el(cell,'strong',name);el(cell,'p',value);el(cell,'p',features[select.selectedIndex-1][name==='DSM-5-TR'?0:1]);
    }
-   el(content,'small','Reference headings only. Codes shown are ICD-11 references. The manuals may define conditions differently.');
-   if(c.minor||!c.b)el(content,'p',topic[4]);
-   el(content,'p',topic[5]);link(content,'Read about these symptoms',topic[6]);
+   el(content,'small','Selected features for clinical discussion. Use the full manual for exclusions and diagnostic requirements.');
+   const detail=el(content,'details');el(detail,'summary','Age and questions to explore');
+   el(detail,'p',topic[4]);
+   el(detail,'p',topic[5]);link(content,'Read about these symptoms',topic[6]);
   }else el(content,'p',c.minor?'Ask what has changed in play, school and home routines.':'Ask what changed, when it started and how it affects everyday life.');
  }
  select.onchange=render;render();

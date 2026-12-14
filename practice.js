@@ -44,18 +44,6 @@
       }
     return ()=>clearInterval(timer);
   };
-  const spots=[
-   ['A difficult Monday','I dread Monday mornings.','Start applying for new jobs this weekend.','Jumping to solutions','The counsellor chose a solution before learning what happens on Mondays.','What part of Monday feels hardest?'],
-   ['After the argument','I went quiet.','Why? What did they do? Who else was there? Did you leave?','Asking too many questions','Four questions leave little room to choose what matters.','What was happening for you when you went quiet?'],
-   ['The angry text','I was furious, so I shared their private message.','They deserved it. Anyone would have done that.','Endorsing a hurtful action','The feeling deserves attention. The impact of sharing the message also needs space.','You were very angry. What happened after you shared it?'],
-   ['An overdue call','I don’t know how to call my tutor.','Give me the number. I’ll sort this out.','Taking over','The counsellor assumed the client wanted them to act. Check consent and what support is wanted.','Would you like help planning the call, or is something else getting in the way?'],
-   ['A distracted afternoon','I’ve been losing focus since my shifts changed.','That confirms my first thought about ADHD.','Looking only for evidence that fits','The change in routine is important. One detail cannot establish a diagnosis.','How was your attention before the shift change?'],
-   ['Moving home','I might move back home.','I regretted moving back. You’ll lose your independence.','Projecting personal experience','The counsellor’s own experience has replaced the client’s meaning.','What would moving home mean for you?'],
-   ['A long pause','I don’t have the words yet.','Let me guess. You’re angry with your father.','Filling silence','A guess may steer the person before they are ready.','Take your time. We can sit quietly for a moment.'],
-   ['Another worksheet','I just need someone to hear this.','Let’s start with the thought diary I printed.','Putting the exercise first','The planned activity takes priority over a clear request to listen.','I’ll put that aside. I’m here to listen.'],
-   ['An uncomfortable moment','I felt embarrassed by what you said last week.','Let’s look at what went well this week.','Changing the subject','A possible break in trust goes unaddressed.','Thank you for telling me. What did I say that felt embarrassing?'],
-   ['A disagreement at home','My partner and I disagree about spending.','You’re clearly the responsible one.','Taking sides too quickly','A judgement replaces curiosity. Check for control or danger separately and take disclosures seriously.','What happens when you disagree about money, and how safe do you feel speaking up?']
-  ];
   const compareRows=[
    ['ADHD and anxiety','Losing focus, restlessness and missed tasks.','ADHD · Look for attention or impulse difficulties since childhood across settings.','Anxiety · Attention may be pulled towards a feared outcome or repeated worry.','What happens to your focus on quieter days? How was it at school and at home?','Both can occur together. Ask about sleep and learning. Seek assessment for persistent difficulties across daily life.','https://www.nimh.nih.gov/health/publications/attention-deficit-hyperactivity-disorder-what-you-need-to-know'],
    ['Grief and depression','Tears, withdrawal and changes in sleep or energy.','Grief · Feelings can come in waves linked to loss, alongside moments of connection.','Depression · Low mood or reduced enjoyment may spread across much of daily life.','When does the sadness feel strongest? What moments of interest or connection remain?','Grief has no single timetable. Consider cultural context and assess persistent distress, impairment or safety concerns.','https://www.psychiatry.org/patients-families/depression/what-is-depression/'],
@@ -66,7 +54,10 @@
    ['Avoidance and procrastination','A person keeps putting off something important.','Avoidance · Moving away from a feared experience may bring immediate relief.','Procrastination · Delaying a planned task can involve avoidance, competing demands or trouble starting.','What happens just before you put it off? What changes right afterwards?','These are overlapping behaviours. Check workload, accessibility and skills before assuming low motivation. Explore broader difficulties if daily life is affected.','https://www.cci.health.wa.gov.au/Resources/Looking-After-Yourself/Procrastination'],
    ['Perfectionism and OCD','Checking, repeating work or struggling to finish.','Perfectionism · Explore what meeting a demanding standard means for self-worth.','OCD · Explore intrusive thoughts, mental rituals and a need to repeat actions to ease distress or feel right.','What do you worry might happen if you stopped checking? Does anything have to feel just right?','High standards alone do not establish OCD. Seek specialist assessment for distressing, time-consuming rituals.','https://www.nimh.nih.gov/health/publications/obsessive-compulsive-disorder-when-unwanted-thoughts-or-repetitive-behaviors-take-over'],
    ['Burnout and depression','Exhaustion, difficulty concentrating and less enjoyment.','Burnout · Explore prolonged work stress, distance from the job and reduced effectiveness at work.','Depression · Ask whether low mood or loss of interest extends into relationships, rest and hobbies.','What feels different away from work? What still feels difficult on a day off?','Both can occur together. Check health, sleep and safety. Seek assessment for persistent loss of interest or impaired functioning.','https://www.who.int/standards/classifications/frequently-asked-questions/burn-out-an-occupational-phenomenon'],
-   ['Attachment insecurity and personality patterns','Fear of rejection, mistrust or difficulty feeling secure in relationships.','Attachment concerns · Explore how closeness, separation and past experiences affect trust in specific relationships.','Personality assessment · A specialist looks at enduring patterns of self-image, relationships and functioning across contexts.','Where do you feel most secure? How has this changed over time and across relationships?','Do not label from a crisis or a single relationship. Check current safety, trauma, culture and development. Refer for persistent, widespread impairment.','https://www.who.int/publications/i/item/9789240077263']
+   ['Attachment insecurity and personality patterns','Fear of rejection, mistrust or difficulty feeling secure in relationships.','Attachment concerns · Explore how closeness, separation and past experiences affect trust in specific relationships.','Personality assessment · A specialist looks at enduring patterns of self-image, relationships and functioning across contexts.','Where do you feel most secure? How has this changed over time and across relationships?','Do not label from a crisis or a single relationship. Check current safety, trauma, culture and development. Refer for persistent, widespread impairment.','https://www.who.int/publications/i/item/9789240077263'],
+   ['Poor sleep and ADHD','Losing track of tasks or instructions.','Sleep · Ask how attention changes after restful nights.','ADHD · Explore the developmental history and difficulties across settings.','When did you first notice it? What happens after a good night?','Sleep difficulties and ADHD can coexist. Ask about both.','https://www.nimh.nih.gov/health/publications/attention-deficit-hyperactivity-disorder-what-you-need-to-know'],
+   ['A panic attack and panic disorder','Sudden intense fear with body sensations.','Attack · Ask what was happening before the fear began.','Disorder · Explore repeated unexpected attacks and how worry about them changes everyday choices.','Between these episodes, what do you find yourself worrying about or avoiding?','New severe physical symptoms need medical assessment.','https://www.nimh.nih.gov/health/publications/panic-disorder-when-fear-overwhelms'],
+   ['Insomnia and reduced need for sleep','Sleeping much less than usual.','Insomnia · The person wants more sleep and may feel exhausted.','Mood episode · Ask about unusually sustained energy and increased activity after little sleep.','After a short night, how do you feel and what do you do the next day?','One short night cannot establish a mood episode. Check medicines, substances and the wider pattern.','https://www.nimh.nih.gov/health/publications/bipolar-disorder']
   ];
   function practiceTools(id,title,description,rows,show){
    const root=section(id,title,description);if(!root)return;
@@ -82,13 +73,21 @@
    parent.append(el('strong',name),el('p',body))
   }
   window.initPractice=()=>{
-   practiceTools('habits','Review a counsellor’s response','Read both lines. What might the counsellor have missed?',spots,(card,[,client,therapist,issue,why,repair])=>{
-    item(card,'Client','“'+client+'”');item(card,'Counsellor','“'+therapist+'”');
-    const label=el('label','What would you change?'),area=el('textarea');area.rows=2;area.placeholder='Optional · fictional practice only';label.append(area);
-    const answer=el('div');answer.setAttribute('aria-live','polite');
-    const reveal=button('Show the blind spot',()=>{reveal.hidden=true;item(answer,issue,why);item(answer,'One way to repair it','“'+repair+'”')},'pr-next');
-    card.append(label,reveal,answer);
-   });
+   const note=section('habits','Therapist note','Plan one manageable next step together. This draft lasts until the page is reloaded.');
+   if(note){
+    const focus=el('label','What does the client want to work on next time?');
+    focus.append(el('textarea'));note.append(focus);
+    const plans=[
+     ['Try together today', ['Choose together','Draw or describe one difficult moment.','Practise the opening line of a conversation.','Break a task into two small steps.']],
+     ['Optional practice at home', ['Choose together','Notice one time the difficulty feels easier.','Try the agreed first step once.','Draw or write what helped.','Skip home practice this week.']]
+    ];
+    for(const [title,choices] of plans){
+     const label=el('label',title),pick=el('select');
+     choices.forEach(choice=>pick.add(new Option(choice,choice)));label.append(pick);note.append(label);
+    }
+    const follow=el('label','What did the client choose, and what will you ask about next time?');
+    follow.append(el('textarea'));note.append(follow);
+   }
    practiceTools('families','What might I be overlooking?','Compare overlapping signs. These are prompts for discussion, not diagnostic tests. Check safety first.',compareRows,(card,[,same,a,b,q,caution,url])=>{
     item(card,'What can look similar',same);item(card,'What to listen for',a);card.append(el('p',b));
     item(card,'What you could ask','“'+q+'”');item(card,'What to check before deciding',caution);

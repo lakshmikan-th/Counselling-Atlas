@@ -17,6 +17,7 @@
       wheel.addEventListener('focusout',reset);
       wheel.addEventListener('click',e=>{
         if(!e.detail)return;
+        if(e.target.closest('.branch:not(.leaf)'))return;
         const p=locate(e);
         if(!p)return;
         const candidate=paintAt(p);
@@ -88,7 +89,7 @@
   }
   function showBranch(node){
     if(selection===node)return;
-    reset();selection=node;renderHub(node);
+    reset();selection=node;node.classList.add('under-pointer');renderHub(node);
   }
   function renderHub(node){
     const hub=wheel.querySelector('#lensLabel');
@@ -123,6 +124,7 @@
     x.text.setAttribute('text-anchor',anchor);x.text.setAttribute('font-size',x.baseSize);x.hit.setAttribute('x',hit);x.node.classList.remove('under-pointer');x.adjusted=false;
   }
   function reset(){
+    selection?.classList?.remove('under-pointer');
     cancelAnimationFrame(raf);raf=0;pending=null;centre=null;selection=null;touchSelection='';
     leaves.forEach(x=>{if(x.adjusted)restore(x)});
     wheel?.querySelector('#lensLabel')?.replaceChildren();const hub=wheel?.querySelector('#wheelHub');if(hub)hub.style.visibility='';

@@ -40,9 +40,11 @@ function drawWheel(){
   let a=start;
   for(const group of familyGroups){
    const gi=groups.indexOf(group),gmid=a+unit*group.indices.length/2;
+   const edge=a+unit*(group.indices.length+.65),large=edge-a>180?1:0;
+   const segment='M '+pos(a,57)+' L '+pos(a,191)+' A 191 191 0 '+large+' 1 '+pos(edge-.01,191)+' L '+pos(edge-.01,57)+' A 57 57 0 '+large+' 0 '+pos(a,57)+' Z';
    const attrs=' data-f="'+fi+'" data-g="'+gi+'"';
    svg+='<path class="strand"'+attrs+' d="M '+pos(scope?gmid:mid,58)+' Q '+pos(gmid,100)+' '+pos(gmid,154)+'" fill="none" stroke="'+col+'" opacity=".66"/>';
-   nodes+='<g class="branch" role="button" tabindex="0" data-route="group-'+gi+'"'+attrs+' aria-label="'+esc(group.name)+'"><title>'+esc(group.name)+'</title><circle transform="translate('+pos(gmid,154)+')" r="8" fill="transparent"/><circle transform="translate('+pos(gmid,154)+')" r="3.1" fill="'+col+'"/></g>';
+   nodes+='<g class="branch" role="button" tabindex="0" data-route="group-'+gi+'"'+attrs+' aria-label="'+esc(group.name)+'"><title>'+esc(group.name)+'</title><path class="inner-sector" d="'+segment+'" fill="'+col+'" fill-opacity="0"/><circle transform="translate('+pos(gmid,154)+')" r="8" fill="transparent"/><circle transform="translate('+pos(gmid,154)+')" r="3.1" fill="'+col+'"/></g>';
    group.indices.forEach((index,j)=>{
     const angle=a+(j+.5)*unit,left=Math.cos(angle*Math.PI/180)<0,t=data[index],font=scope?Math.min(13,310/t.name.length):Math.min(8.4,unit*4.2,312/t.name.length);
     svg+='<g class="branch leaf" data-angle="'+angle+'" data-root="'+gmid+'" role="button" tabindex="0" data-route="t-'+slug(t.name)+'"'+attrs+' aria-label="'+esc(t.name)+'"><title>'+esc(t.name)+'</title><path pointer-events="none" d="M '+pos(gmid,154)+' C '+pos(gmid,205)+' '+pos(angle,207)+' '+pos(angle,241)+'" stroke="'+col+'" opacity=".68" fill="none"/><circle transform="translate('+pos(angle,241)+')" r="2.6" fill="'+col+'"/><g transform="translate('+pos(angle,248)+') rotate('+(left?angle+180:angle)+')"><rect x="'+(left?-196:0)+'" y="'+(-Math.min(12,unit*2)/2)+'" width="196" height="'+Math.min(12,unit*2)+'" fill="transparent"/><text text-anchor="'+(left?'end':'start')+'" dominant-baseline="middle" fill="'+col+'" font-size="'+font+'" font-family="ui-monospace,monospace">'+esc(t.name)+'</text></g></g>';
@@ -52,8 +54,9 @@ function drawWheel(){
   cursor=end+gap/2;
  }
  svg+=nodes+'<g id="lensLabel" pointer-events="none" aria-hidden="true"></g>';
- svg+='<g id="wheelHub"><circle r="52" fill="var(--panel)" stroke="var(--line)"/><text text-anchor="middle" y="4" font-family="Georgia,serif" font-size="32" fill="var(--svgink)">'+count+'</text><text y="21" text-anchor="middle" font-size="8" letter-spacing="1.1" fill="var(--soft)">'+(scope||'TECHNIQUES').toUpperCase()+'</text></g>';
+ svg+='<g id="wheelHub" role="button" tabindex="0" aria-label="Open technique list" style="cursor:pointer"><title>Open technique list</title><circle r="52" fill="var(--panel)" stroke="var(--line)"/><text text-anchor="middle" y="4" font-family="Georgia,serif" font-size="32" fill="var(--svgink)">'+count+'</text><text y="21" text-anchor="middle" font-size="8" letter-spacing="1.1" fill="var(--soft)">'+(scope||'TECHNIQUES').toUpperCase()+'</text></g>';
  $('wheel').innerHTML=svg;
+ $('wheelHub').onclick=()=>$('listView').click();
  window.wheelLens.attach($('wheel'));
  $('legend').innerHTML=families.map((f,i)=>'<button data-route="family-'+slug(f)+'" style="--t:'+colours()[i]+'"><b>●</b>'+f+'</button>').join('');
  $('allWheel').hidden=!scope;
@@ -205,7 +208,7 @@ $('guide').addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.target.closest('input,select,textarea,video')||e.ctrlKey||e.altKey||e.metaKey)return;
- if(e.target.matches('#wheel [role=button]')&&['Enter',' '].includes(e.key)){e.preventDefault();go(e.target.dataset.route)}
+ if(e.target.matches('#wheel [role=button]')&&['Enter',' '].includes(e.key)){e.preventDefault();if(e.target.id==='wheelHub')$('listView').click();else go(e.target.dataset.route)}
  if(!current||!$('guide').open)return;
  if(e.key==='ArrowLeft')adjacent(-1);if(e.key==='ArrowRight')adjacent(1);if(e.key.toLowerCase()==='r')randomTechnique();
 });
