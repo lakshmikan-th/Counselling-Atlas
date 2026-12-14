@@ -184,7 +184,18 @@ document.addEventListener('click',e=>{
 });
 $('guide').addEventListener('cancel',e=>{e.preventDefault();closePanel()});
 $('guide').addEventListener('close',()=>{$('panelContent').querySelector('video')?.pause()});
-$('guide').addEventListener('click',e=>{if(e.target===$('guide')&&e.clientX<$('guide').getBoundingClientRect().left)closePanel()});
+function onGuideBackdrop(e){
+ const guide=$('guide');
+ if(e.target!==guide)return false;
+ const {left,right,top,bottom}=guide.getBoundingClientRect();
+ return e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom;
+}
+let startedOutside=false;
+$('guide').addEventListener('pointerdown',e=>{startedOutside=onGuideBackdrop(e)});
+$('guide').addEventListener('click',e=>{
+ if(startedOutside&&onGuideBackdrop(e))closePanel();
+ startedOutside=false;
+});
 document.addEventListener('keydown',e=>{
  if(e.target.closest('input,select,textarea,video')||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.target.matches('#wheel [role=button]')&&['Enter',' '].includes(e.key)){e.preventDefault();go(e.target.dataset.route)}
