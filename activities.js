@@ -4,7 +4,7 @@ window.sessionActivities=[];
   const button=(label,handler)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=handler;return b};
   function init(){
     const root=document.getElementById('activities');
-    root.innerHTML='<h2>Session activities</h2><p>Choose a session activity or a fictional counsellor rehearsal. Training exercises are for learning and supervision only.</p><div class="act-tools"><label>Activity type<select id="actType"><option value="">All activities</option><option value="session">Session activities</option><option value="training">Counsellor rehearsals</option></select></label><label>Session goal<select id="actFamily"></select></label><label>Find an activity<select id="actPick"></select></label><label>Search by keyword<input id="actSearch" type="search" placeholder="Try boundaries or thoughts"></label></div><p id="actCount" role="status"></p><div id="actList"></div><button id="actMore">Show more activities</button>';
+    root.innerHTML='<h2>Session activities</h2><p>Choose a client activity for a session or switch to counsellor rehearsals for training.</p><div class="act-tools"><label>Activity type<select id="actType"><option value="session">Session activities</option><option value="training">Counsellor rehearsals</option></select></label><label>Session goal<select id="actFamily"></select></label><label>Find an activity<select id="actPick"></select></label><label>Search by keyword<input id="actSearch" type="search" placeholder="Try boundaries or thoughts"></label></div><p id="actCount" role="status"></p><div id="actList"></div><button id="actMore">Show more activities</button>';
     const filter=document.getElementById('actFamily'),query=document.getElementById('actSearch'),list=document.getElementById('actList'),more=document.getElementById('actMore');
     const type=document.getElementById('actType');const pick=document.getElementById('actPick');
     const mindfulNames=new Set(window.techniques.filter(t=>t.mindful).map(t=>t.name));
@@ -29,7 +29,7 @@ window.sessionActivities=[];
       for(const a of hits.slice(0,limit)){
         const b=button('',()=>go('activity-'+slug(a.title)));b.className='act-card';b.dataset.goal=a.family;
         const tag=document.createElement('small'),title=document.createElement('strong'),prompt=document.createElement('span');
-        tag.textContent=a.family+' · '+a.minutes+' min';title.textContent=a.title;prompt.textContent=a.prompt;b.append(tag,title,prompt);list.append(b);
+        tag.textContent=(a.training?'Training · ':'')+a.family+' · '+a.minutes+' min';title.textContent=a.title;prompt.textContent=a.prompt;b.append(tag,title,prompt);list.append(b);
       }
       document.getElementById('actCount').textContent=hits.length?'Showing '+Math.min(limit,hits.length)+' of '+hits.length+' activities':'No activities match. Try another word or session goal.';
       more.hidden=limit>=hits.length;

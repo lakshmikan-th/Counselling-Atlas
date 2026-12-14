@@ -38,3 +38,9 @@
 .method-outline summary{cursor:pointer;font-weight:600;margin:.45rem 0}
 .method-outline ol{padding-left:1.5rem}
 .method-outline li{padding:.2rem 0;line-height:1.55}
+.practice-section select{max-width:100%;width:min(100%,36rem);font:inherit;border-radius:12px;background:var(--panel);color:var(--ink);padding:12px}
+.practice-section .pr-panel{max-width:760px;line-height:1.55;margin:16px 0;padding:clamp(16px,3vw,28px);background:var(--panel)}
+.practice-section .pr-panel strong{color:var(--mint)}
+.practice-section .pr-panel p{margin:6px 0 18px}
+.practice-section .pr-panel textarea{display:block;width:100%;font:inherit;margin:8px 0 16px;background:var(--bg);color:var(--ink);padding:10px;border:1px solid var(--edge);border-radius:10px}
+.practice-section .pr-panel a{display:inline-block;margin:6px 10px 0 0}

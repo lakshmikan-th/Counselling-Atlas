@@ -11,3 +11,8 @@
 #studio .caseAnswer details{margin-top:18px}
 #studio .caseAnswer select{max-width:100%;margin:12px 0}
 #studio .caseAnswer,.caseQuestion{scroll-margin-top:24px}
+
+#exercisePicker{width:100%;max-width:100%;margin:5px 0 16px}
+.comparison28{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:16px 0}
+.comparison28>div{background:var(--bg);padding:14px;border-radius:12px;overflow-wrap:anywhere;white-space:pre-wrap}
+#studio .caseQuestion textarea{display:block;margin-top:10px}

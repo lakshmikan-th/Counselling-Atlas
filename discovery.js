@@ -35,8 +35,7 @@ function quickView(t){
  const rule=worksheetPairs.find(([pattern])=>pattern.test(t.name));
  const names=rule?.[1]||relatedByFamily[t.originalFamily||t.family]||[];
  const matches=names.map(name=>pdfWorksheets.find(p=>p.title.trim()===name)).filter(Boolean);
- const check={Mindfulness:'Which focus feels comfortable today? Would the client prefer a sound, movement or another anchor?',Grounding:'Which sensory cues feel comfortable and accessible today?',Cognitive:'Which recent moment would the client like to understand?',Behavioural:'Is the proposed task safe, meaningful and manageable?',Emotional:'Does the client want to explore the feeling or manage its intensity first?',Relational:'What matters in this interaction, and does speaking directly feel safe?',Values:'Is this direction personally meaningful to the client?'}[t.family];
- return '<h3>Quick view</h3><strong>When to consider it</strong><p>'+esc(t.summary)+'</p><strong>What you could say</strong><p>'+esc(t.prompt)+'</p><strong>What to check first</strong><p>'+esc(check)+'</p><h3>'+(rule?'Related PDF worksheets':'Companion PDFs for this session goal')+'</h3>'+matches.map(p=>'<a class="pdfmatch" rel="noopener" href="'+esc(p.url)+'">'+esc(p.title)+'<small>'+esc(worksheetNotes[p.title]||p.topic+' practice sheet')+' · '+esc(p.source)+'</small></a>').join('');
+ return matches.length?'<h3>'+(rule?'Related PDF worksheets':'PDFs for this session goal')+'</h3>'+matches.map(p=>'<a class="pdfmatch" rel="noopener" href="'+esc(p.url)+'">'+esc(p.title)+'<small>'+esc(worksheetNotes[p.title]||p.topic+' practice sheet')+' · '+esc(p.source)+'</small></a>').join(''):'';
 }
 window.addEventListener('DOMContentLoaded',()=>{
  const map=document.getElementById('map'),list=document.getElementById('library'),search=document.getElementById('search');

@@ -85,8 +85,7 @@ function fitCue(t){
  return cues.find(([re])=>re.test(t.group))?.[1]||t.ready;
 }
 function fitNotes(t){
- const other=data.find(x=>x.name===t.alt&&x!==t)||data.find(x=>x.family===t.family&&x!==t);
- return '<details class="fit"><summary>When would I use this?</summary><b>When it may fit</b><p>'+esc(fitCue(t))+'</p><b>What you’ll do</b><p>'+esc(t.summary)+'</p><b>How to start</b><p>'+esc(t.prompt)+'</p><b>When to stop</b><p>'+esc(t.pause)+'</p><b>Another option · '+esc(other.name)+'</b><p>'+esc(other.summary)+'</p>'+(other.special?'<p>Requires extra training.</p>':'')+'<a href="learning.html#compare-'+data.indexOf(t)+'">Compare both approaches →</a></details>';
+ return '<details class="fit"><summary>When would I use this?</summary><p>'+esc(fitCue(t))+'</p><a href="learning.html#compare-'+data.indexOf(t)+'">Compare with '+esc(t.alt)+' →</a></details>';
 }
 function renderIndex(){
  const query=$('search').value.trim().toLowerCase();
@@ -112,14 +111,25 @@ function renderStep(){
  $('art').innerHTML=window.illustrate(current.t,step);
  $('prev').disabled=!step;$('next').textContent=step===current.t.steps.length-1?'Review the outcome':'Next step';
 }
-function methodOutline(t){
- const label=t.sequenceSource?'Source-based walkthrough':'Practice summary';
- const url=t.sequenceUrl||t.url, source=t.sequenceSource||t.source;
- return '<div class="method-outline"><small>'+label+'</small><details><summary>See all '+t.steps.length+' steps</summary><ol>'+t.steps.map(instruction=>'<li>'+esc(instruction)+'</li>').join('')+'</ol></details><a rel="noopener" href="'+esc(url)+'">'+esc(source)+'</a></div>';
-}
 function guideBody(t){
- const v=videos.get(t.name),idx=data.indexOf(t);
- return '<p id="summary">'+esc(t.summary)+'</p>'+(t.mindful?'<p><small>Mindfulness · '+t.kind+'</small><br>Offer a choice of focus. Pause or stop if discomfort increases.</p>':'')+methodOutline(t)+'<div id="art"></div><div class="stephead"><span id="stepno"></span><div id="dots"></div></div><p id="instruction" aria-live="polite"></p><div class="controls"><button id="prev">Previous</button><button id="next" class="primary">Next step</button></div><aside><small>Try saying</small><p>'+esc(t.prompt)+'</p></aside><h3>Worked example</h3><p class="transcript">'+esc(t.example||v?.transcript||t.prompt)+'</p><h3 id="outcome" tabindex="-1">Check together</h3><p>'+esc(t.check||followups[idx])+'</p>'+(v?'<button data-route="video-'+slug(t.name)+'">▶ Watch the demo</button>':'')+'<h3>Practice source</h3><a rel="noopener" href="'+esc(t.url)+'">'+esc(t.source)+'</a><div class="bottom"><button id="save">'+(saved.has(t.name)?'Remove from saved':'Save technique')+'</button><button data-route="family-'+slug(t.family)+'">'+esc(t.family)+' family</button></div>';
+ const v=videos.get(t.name),idx=data.indexOf(t),id=slug(t.name);
+ const para=x=>'<p>'+esc(x)+'</p>';
+ const source=(text,url)=>'<a rel="noopener noreferrer" href="'+esc(url)+'">'+esc(text)+' ↗</a>';
+ const fold=(label,body)=>'<details class="walkthrough"><summary>'+label+'</summary>'+body+'</details>';
+ const activity=window.sessionActivities.find(a=>!a.training&&a.suggestions.some(x=>x.technique===t.name));
+ const warning=t.special?'<p class="alertTag">Specialist training required. For supervised discussion only.</p>':'';
+ const demo=para(t.scene)+'<strong>Client</strong>'+para('“'+t.reply+'”')+'<strong>One possible reply</strong>'+para('“'+t.prompt+'”')+
+ (v?'<button data-route="video-'+id+'">▶ Watch the session</button>':'');
+ const steps='<div id="art"></div><div class="stephead"><span id="stepno"></span><div id="dots"></div></div><p id="instruction" aria-live="polite"></p><div class="controls"><button id="prev">Previous</button><button id="next" class="primary">Next step</button></div>';
+ const practise='<small>'+esc(t.time+' · '+t.material)+'</small><p><a href="experiments.html#try-'+id+'">'+(t.special?'Review with a supervisor':'Try this exercise')+' →</a></p>'+
+ (activity&&!t.special?'<button data-route="activity-'+slug(activity.title)+'">'+esc(activity.title)+'</button>':'')+'<p><a href="worksheets.html#sheet-'+id+'">Open fillable worksheet →</a></p>'+quickView(t);
+ return '<small>'+esc(t.kind+' · '+t.models.join(' / '))+'</small>'+warning+
+ '<h3>Understand</h3>'+para(t.summary)+'<h3>Decide</h3>'+para(t.ready)+'<strong>Pause or reconsider</strong>'+para(t.pause)+
+ '<p><a href="learning.html#compare-'+idx+'">Compare with '+esc(t.alt)+' →</a></p>'+
+ fold('Demonstrate · A short conversation',demo)+fold('Apply · '+t.steps.length+' illustrated steps',steps)+fold('Practise · Activities and worksheets',practise)+
+ '<h3 id="outcome" tabindex="-1">Review</h3>'+para(t.follow)+'<strong>Common mistake</strong>'+para(t.mistake)+
+ fold('References',source(t.source,t.url)+(t.sequenceUrl&&t.url!==t.sequenceUrl?'<p>'+source(t.sequenceSource,t.sequenceUrl)+'</p>':'')+para(t.review+'. '+(t.sequenceSource?'Walkthrough reference listed.':'Practice summary only.')+' Teaching examples are illustrative. Checking source access does not verify effectiveness.'))+
+ '<div class="bottom"><button id="save">'+(saved.has(t.name)?'Remove from saved':'Save technique')+'</button><button data-route="family-'+slug(t.family)+'">'+esc(t.family)+' family</button></div>';
 }
 function resolvePanel(key){
  if(key.startsWith('activity-')){const a=window.sessionActivities.find(x=>'activity-'+slug(x.title)===key);if(a)return {type:'activity',a}}
@@ -137,10 +147,7 @@ function openPanel(item){
  if(t){
   $('family').textContent=t.family+' / '+t.group;$('title').textContent=t.name;
   if(type==='video'){body.innerHTML='<p>Illustrated practice dialogue</p>'+filmHtml(videos.get(t.name))+'<button data-route="'+routeFor(t)+'">Open the step-by-step guide</button>'}
-  else{step=0;body.innerHTML=atlasProfile(t)+quickView(t)+'<details class="walkthrough"><summary>Full steps and illustration</summary>'+guideBody(t)+'</details>';renderStep();
-   const sheetLink=document.createElement('a');
-   sheetLink.className='pill';sheetLink.href='worksheets.html#sheet-'+slug(t.name);
-   sheetLink.rel='noopener';sheetLink.textContent='Open fillable worksheet';body.append(sheetLink);}
+  else{step=0;body.innerHTML=guideBody(t);renderStep();}
  }else if(type==='activity'){
   $('family').textContent=item.a.family+' / '+item.a.minutes+' min';$('title').textContent=item.a.title;window.showActivity(item.a,body);
  }else if(type==='about'){
@@ -158,7 +165,7 @@ function route(){const item=resolvePanel(location.hash.slice(1));if(item)openPan
 function go(key){if(location.hash==='#'+key)route();else location.hash=key}
 function closePanel(){if(window.frameElement?.closest('#resourceReader')){window.parent.postMessage('atlas-return',location.origin);return;}if($('guide').open)$('guide').close();history.replaceState(null,'',location.pathname+location.search);current=null;previousFocus?.focus?.({preventScroll:true})}
 function adjacent(delta){
- let keys=current?.type==='activity'?window.sessionActivities.map(a=>'activity-'+slug(a.title)):current?.type==='family'?families.map(f=>'family-'+slug(f)):current?.type==='group'?groups.map((_,i)=>'group-'+i):current?.type==='video'?films.map(v=>'video-'+slug(v.name)):data.map(routeFor);
+ let keys=current?.type==='activity'?window.sessionActivities.filter(a=>!!a.training===!!current.a.training).map(a=>'activity-'+slug(a.title)):current?.type==='family'?families.map(f=>'family-'+slug(f)):current?.type==='group'?groups.map((_,i)=>'group-'+i):current?.type==='video'?films.map(v=>'video-'+slug(v.name)):data.map(routeFor);
  go(keys[(keys.indexOf(location.hash.slice(1))+delta+keys.length)%keys.length]);
 }
 function randomTechnique(){go(routeFor(data[Math.floor(Math.random()*data.length)]))}

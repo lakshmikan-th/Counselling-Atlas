@@ -27,40 +27,9 @@
       ['Can you agree to make it an eight?', 'The client decides how important the change feels. Explore the reasons behind the current rating.'],
       ['What makes it a four for you?', 'This leaves the meaning of the number with the client. Reflect what you hear before discussing next steps.']]}
   ];
-  const questions=[
-    ['“I told myself I’d fail as soon as I opened the exam paper.” You want to map the event, thought and feeling together.', ['Worry time','Thought record','Activity scheduling'],1,'A thought record starts with a specific event and the thought and feeling that followed.'],
-    ['A client wants to say no when a colleague asks them to cover a shift. They would like to rehearse the exact words.', ['Assertive refusal','Importance ruler','Grounding object'],0,'Assertive refusal rehearses a brief limit in language the client would actually use.'],
-    ['“Part of me wants to apply, and part of me likes the job I know.” You want to reflect the tension before discussing options.', ['Affirmation','Problem solving','Double-sided reflection'],2,'A double-sided reflection gives both reasons space and lets the client steer what happens next.'],
-    ['A client says their energy changes through the day. You agree to look for patterns in ordinary activities over the week.', ['Activity monitoring','Values card sort','Cognitive defusion'],0,'Activity monitoring records what the person did and how they felt, so you can review patterns together.'],
-    ['“Being dependable matters, but what does that look like on Monday?” You want to agree on a feasible action and a time.', ['Gentle breathing','Committed action','Thinking styles'],1,'Committed action translates a personally chosen value into something concrete the person can do.'],
-    ['A client chooses to steady their attention by describing a familiar pen’s ridges and weight.', ['Compassionate letter','Thought record','Grounding object'],2,'A grounding object provides a concrete focus for sensory attention.'],
-    ['After trying a mild exercise, the client says, “The feeling is somewhere between hurt and disappointment.” You explore which word fits.', ['Emotion labelling','Activity scheduling','Problem solving'],0,'Emotion labelling invites the client to choose, revise or reject words for their own experience.'],
-    ['At the end of a conversation, you gather two themes and ask, “What have I missed?”', ['Evidence checking','Collaborative summary','Values by life area'],1,'A collaborative summary invites corrections before you agree together on what comes next.']
-  ];
-  const habitRows=[
-    ['Start with the client’s words','Pick up one detail they offered and invite them to say more.','Open questions'],
-    ['Check your understanding','Offer a tentative reflection and pause for correction.','Reflective listening'],
-    ['Name a concrete effort','Describe a specific action the client took and leave room for their meaning.','Affirmation'],
-    ['Ask what fits today','Offer a choice of anchors and ask which feels comfortable.','Feet on the floor'],
-    ['Separate a fact from a guess','Ask what the person saw or heard before exploring possible explanations.','Evidence checking'],
-    ['Define a manageable first step','Agree on a single action the client feels able to try.','Graded tasks'],
-    ['Decide what to observe','Agree what would count as information, whatever the outcome.','Behavioural experiment'],
-    ['Make space for corrections','Reflect the main points and invite changes before closing.','Collaborative summary']
-  ];
-  const familyRows=[
-    ['Grounding','Return attention to the present','Choose an accessible point of contact, an ordinary object or a feature of the room. Check which anchor feels comfortable.','Grounding object'],
-    ['Cognitive','Explore an interpretation','Start with the thought in the client’s words. Look together at what supports it, what complicates it and what else could fit.','Thought record'],
-    ['Behavioural','Try something observable','Choose a manageable action or investigation. Agree what to notice and when to review it.','Behavioural experiment'],
-    ['Emotional','Make sense of a feeling','Help the client name a manageable feeling, explore it at their own pace and decide how they would like to respond.','Emotion labelling'],
-    ['Relational','Listen and communicate','Practise hearing someone’s meaning, offering a reflection or expressing a limit in everyday language.','Reflective listening'],
-    ['Values','Clarify what matters','Explore qualities the person wants to bring to a situation and identify a small action they can choose.','Values by life area']
-  ];
   function el(tag,txt,cls){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
   function button(label,fn,cls){const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b}
   function section(id,title,subtitle){const s=document.getElementById(id);if(!s)return;s.replaceChildren();s.classList.add('practice-section');s.append(el('h2',title),el('p',subtitle,'pr-intro'));return s}
-  function guide(name){return button(name,()=>window.openAtlasGuide(name),'pr-link')}
-  function heading(text){const h=el('h3',text);h.tabIndex=-1;return h}
-  window.specialQuestions=questions;
   window.specialExperiments=activities;
   window.runSpecial=(a,controls,feedback)=>{
     let timer;const drafts=new Map(),index=0;
@@ -75,18 +44,57 @@
       }
     return ()=>clearInterval(timer);
   };
-  function habits(){
-    const s=section('habits','Habits for the session','Choose a reminder to practise in your next conversation.');if(!s)return;
-    const grid=el('div',undefined,'pr-cards');for(const [name,description,technique] of habitRows){
-      const box=el('article'),label=el('label'),check=el('input');check.type='checkbox';label.append(check,document.createTextNode(name));box.append(label,el('p',description),guide(technique));grid.append(box)
+  const spots=[
+   ['A difficult Monday','I dread Monday mornings.','Start applying for new jobs this weekend.','Jumping to solutions','The counsellor chose a solution before learning what happens on Mondays.','What part of Monday feels hardest?'],
+   ['After the argument','I went quiet.','Why? What did they do? Who else was there? Did you leave?','Asking too many questions','Four questions leave little room to choose what matters.','What was happening for you when you went quiet?'],
+   ['The angry text','I was furious, so I shared their private message.','They deserved it. Anyone would have done that.','Endorsing a hurtful action','The feeling deserves attention. The impact of sharing the message also needs space.','You were very angry. What happened after you shared it?'],
+   ['An overdue call','I don’t know how to call my tutor.','Give me the number. I’ll sort this out.','Taking over','The counsellor assumed the client wanted them to act. Check consent and what support is wanted.','Would you like help planning the call, or is something else getting in the way?'],
+   ['A distracted afternoon','I’ve been losing focus since my shifts changed.','That confirms my first thought about ADHD.','Looking only for evidence that fits','The change in routine is important. One detail cannot establish a diagnosis.','How was your attention before the shift change?'],
+   ['Moving home','I might move back home.','I regretted moving back. You’ll lose your independence.','Projecting personal experience','The counsellor’s own experience has replaced the client’s meaning.','What would moving home mean for you?'],
+   ['A long pause','I don’t have the words yet.','Let me guess. You’re angry with your father.','Filling silence','A guess may steer the person before they are ready.','Take your time. We can sit quietly for a moment.'],
+   ['Another worksheet','I just need someone to hear this.','Let’s start with the thought diary I printed.','Putting the exercise first','The planned activity takes priority over a clear request to listen.','I’ll put that aside. I’m here to listen.'],
+   ['An uncomfortable moment','I felt embarrassed by what you said last week.','Let’s look at what went well this week.','Changing the subject','A possible break in trust goes unaddressed.','Thank you for telling me. What did I say that felt embarrassing?'],
+   ['A disagreement at home','My partner and I disagree about spending.','You’re clearly the responsible one.','Taking sides too quickly','A judgement replaces curiosity. Check for control or danger separately and take disclosures seriously.','What happens when you disagree about money, and how safe do you feel speaking up?']
+  ];
+  const compareRows=[
+   ['ADHD and anxiety','Losing focus, restlessness and missed tasks.','ADHD · Look for attention or impulse difficulties since childhood across settings.','Anxiety · Attention may be pulled towards a feared outcome or repeated worry.','What happens to your focus on quieter days? How was it at school and at home?','Both can occur together. Ask about sleep and learning. Seek assessment for persistent difficulties across daily life.','https://www.nimh.nih.gov/health/publications/attention-deficit-hyperactivity-disorder-what-you-need-to-know'],
+   ['Grief and depression','Tears, withdrawal and changes in sleep or energy.','Grief · Feelings can come in waves linked to loss, alongside moments of connection.','Depression · Low mood or reduced enjoyment may spread across much of daily life.','When does the sadness feel strongest? What moments of interest or connection remain?','Grief has no single timetable. Consider cultural context and assess persistent distress, impairment or safety concerns.','https://www.psychiatry.org/patients-families/depression/what-is-depression/'],
+   ['Autism and social anxiety','Avoiding groups or feeling exhausted after conversations.','Autism · Explore lifelong communication preferences, sensory experiences and routines.','Social anxiety · Explore fear of embarrassment or judgement before, during and after contact.','What is it like with familiar people in a quiet place? What makes groups tiring?','Both can coexist. Eye contact alone tells little. Offer communication options and consider developmental assessment when appropriate.','https://www.autismcentral.nhs.uk/guidance/friendships'],
+   ['Panic attacks and ongoing anxiety','Body tension, fear, poor sleep and difficulty concentrating.','Panic · A sudden surge of fear may peak within minutes. Attacks can occur in many conditions.','Ongoing anxiety · Worry may move between several concerns and be hard to set aside.','How does it begin? What happens between the most intense moments?','One attack does not establish panic disorder. Seek urgent medical help for new severe chest pain, fainting or serious breathing difficulty.','https://www.nimh.nih.gov/health/publications/panic-disorder-when-fear-overwhelms'],
+   ['Intrusive thoughts and suicidal intent','A person may describe frightening thoughts about their own death.','Unwanted thoughts · Ask whether the thoughts are unwelcome, frightening or followed by checking or avoidance.','Suicidal intent · Ask directly about wanting to die, intent, plans, access to means and recent actions.','Are you thinking about suicide right now? What do you feel you might do?','Never infer safety from distress or a label. Both can coexist. Current suicidal thoughts need urgent qualified assessment. For immediate danger, follow emergency procedures now.','https://www.nimh.nih.gov/research/research-conducted-at-nimh/asq-toolkit-materials/adult-outpatient/adult-outpatient-brief-suicide-safety-assessment-guide'],
+   ['Strong emotional reactions and bipolar episodes','Irritability, impulsive choices or changes in energy.','Emotional reactions · Look at triggers, how feelings change and how the person returns to their usual state.','Bipolar episodes · Look for a distinct period of changed mood and energy, activity and need for sleep.','How long did the change last? How much did you sleep, and how tired were you?','Mood swings alone cannot identify bipolar disorder. Seek prompt specialist assessment for possible mania and urgent help for unsafe behaviour or psychosis.','https://www.nimh.nih.gov/health/publications/bipolar-disorder'],
+   ['Avoidance and procrastination','A person keeps putting off something important.','Avoidance · Moving away from a feared experience may bring immediate relief.','Procrastination · Delaying a planned task can involve avoidance, competing demands or trouble starting.','What happens just before you put it off? What changes right afterwards?','These are overlapping behaviours. Check workload, accessibility and skills before assuming low motivation. Explore broader difficulties if daily life is affected.','https://www.cci.health.wa.gov.au/Resources/Looking-After-Yourself/Procrastination'],
+   ['Perfectionism and OCD','Checking, repeating work or struggling to finish.','Perfectionism · Explore what meeting a demanding standard means for self-worth.','OCD · Explore intrusive thoughts, mental rituals and a need to repeat actions to ease distress or feel right.','What do you worry might happen if you stopped checking? Does anything have to feel just right?','High standards alone do not establish OCD. Seek specialist assessment for distressing, time-consuming rituals.','https://www.nimh.nih.gov/health/publications/obsessive-compulsive-disorder-when-unwanted-thoughts-or-repetitive-behaviors-take-over'],
+   ['Burnout and depression','Exhaustion, difficulty concentrating and less enjoyment.','Burnout · Explore prolonged work stress, distance from the job and reduced effectiveness at work.','Depression · Ask whether low mood or loss of interest extends into relationships, rest and hobbies.','What feels different away from work? What still feels difficult on a day off?','Both can occur together. Check health, sleep and safety. Seek assessment for persistent loss of interest or impaired functioning.','https://www.who.int/standards/classifications/frequently-asked-questions/burn-out-an-occupational-phenomenon'],
+   ['Attachment insecurity and personality patterns','Fear of rejection, mistrust or difficulty feeling secure in relationships.','Attachment concerns · Explore how closeness, separation and past experiences affect trust in specific relationships.','Personality assessment · A specialist looks at enduring patterns of self-image, relationships and functioning across contexts.','Where do you feel most secure? How has this changed over time and across relationships?','Do not label from a crisis or a single relationship. Check current safety, trauma, culture and development. Refer for persistent, widespread impairment.','https://www.who.int/publications/i/item/9789240077263']
+  ];
+  function practiceTools(id,title,description,rows,show){
+   const root=section(id,title,description);if(!root)return;
+   const pick=el('select');pick.setAttribute('aria-label',title);
+   rows.forEach(([label],i)=>pick.add(new Option(label,String(i))));
+   const card=el('article',undefined,'pr-panel');
+   function paint(){card.replaceChildren();show(card,rows[pick.selectedIndex])}
+   pick.onchange=paint;
+   const next=button('Next example →',()=>{pick.selectedIndex=(pick.selectedIndex+1)%rows.length;paint();pick.focus()},'pr-next');
+   root.append(pick,card,next);paint();
+  }
+  function item(parent,name,body){
+   parent.append(el('strong',name),el('p',body))
+  }
+  window.initPractice=()=>{
+   practiceTools('habits','Review a counsellor’s response','Read both lines. What might the counsellor have missed?',spots,(card,[,client,therapist,issue,why,repair])=>{
+    item(card,'Client','“'+client+'”');item(card,'Counsellor','“'+therapist+'”');
+    const label=el('label','What would you change?'),area=el('textarea');area.rows=2;area.placeholder='Optional · fictional practice only';label.append(area);
+    const answer=el('div');answer.setAttribute('aria-live','polite');
+    const reveal=button('Show the blind spot',()=>{reveal.hidden=true;item(answer,issue,why);item(answer,'One way to repair it','“'+repair+'”')},'pr-next');
+    card.append(label,reveal,answer);
+   });
+   practiceTools('families','What might I be overlooking?','Compare overlapping signs. These are prompts for discussion, not diagnostic tests. Check safety first.',compareRows,(card,[,same,a,b,q,caution,url])=>{
+    item(card,'What can look similar',same);item(card,'What to listen for',a);card.append(el('p',b));
+    item(card,'What you could ask','“'+q+'”');item(card,'What to check before deciding',caution);
+    for(const [name,href] of [['Clinical reference ↗',url],['Symptom guide','case.html#reviewHelp'],['Safety guidance','learning.html#safety']]){
+     const link=el('a',name,'pr-link');link.href=href;card.append(link)
     }
-    const print=button('Print one-page checklist',()=>{document.body.classList.add('pr-print');window.print();document.body.classList.remove('pr-print')},'pr-print-button');s.append(grid,print)
-  }
-  function families(){
-    const s=section('families','Six ways into a session','Each family groups techniques by a practical aim. Follow the client’s goals when choosing a starting point.');if(!s)return;
-    const grid=el('div',undefined,'pr-cards');for(const [family,title,desc,name] of familyRows){
-      const card=el('article');card.append(el('small',family),el('h3',title),el('p',desc),guide(name));grid.append(card)
-    }s.append(grid)
-  }
-  window.initPractice=()=>{families();habits()}
+   });
+  };
 })();

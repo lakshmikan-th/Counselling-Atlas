@@ -49,12 +49,12 @@ all.forEach((t,i)=>{
  t.follow=t.check||'What was useful, what felt off, and what would you change next time?';
  t.time=t.special?'Supervised case discussion only':t.kind==='Core counselling skills'?'2–5 min rehearsal':t.steps.length>5?'10–15 min rehearsal':'5–10 min rehearsal';
  t.material=t.special?'Fictional vignette and supervisor notes':/record|diary|chart|map|plan|writing|letter|card|log|worksheet/i.test(t.name)?'Blank sheet or fillable worksheet':'Fictional prompt and optional notes';
- t.drill=t.special?'Supervisor exercise · Read the guide’s first step. Explain what needs assessment or permission before proceeding. '+t.pause:
- [t.practice+' Try asking “'+t.prompt+'”','Practise a repair. The client says “'+t.reply+'” Rephrase “'+t.prompt+'” so they have a genuine choice.','Use a fictional example. Compare the opening step of '+t.name+' with '+t.alt+'. Explain what would make you switch.','Explain this aim in everyday words. '+t.summary+' Ask a partner to paraphrase it and correct misunderstandings.'][i%4];
+ const [start,tryNext,pitfall]=window.atlasTasks[t.name];
+ const [scene,quote,observation,action]=window.atlasStories[t.name];
+ t.scene=scene;t.reply=quote;t.example=action;t.observation=observation;
+ t.mistake=pitfall;t.exercise=start;t.practice=tryNext;
+ t.drill=(t.special?'Discuss with a supervisor. ':'')+start+' '+tryNext;
+ t.ready=observation+' '+t.ready;
+ t.follow=t.check||('During this practice, what did you notice as you tried to '+window.simpleGoals[t.name].replace(/^./,s=>s.toLowerCase())+'?');
 });
-window.atlasProfile=t=>{
- const e=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
- const line=(a,b)=>'<dt>'+a+'</dt><dd>'+e(b)+'</dd>';
- return '<div class="clinical"><small>'+e(t.kind)+' · '+e(t.models.join(' / '))+'</small>'+(t.special?'<p class="alertTag">Specialised training required · supervised learning only</p>':'')+'<p><b>Pause or reconsider</b> · '+e(t.pause)+'</p><details><summary>Session fit, dialogue and follow-up</summary><dl>'+line('Before starting',t.ready)+line('Practice time and materials',t.time+' · '+t.material)+line('Common mistake',t.mistake)+line('Possible client response','“'+t.reply+'”')+line('One way to respond','“'+t.repair+'”')+line('Practice activity',t.drill)+line('Review',t.follow)+line('Alternative to explore',t.alt)+'</dl><a href="learning.html#compare-'+all.indexOf(t)+'">Compare approaches ↗</a></details><details><summary>Source and review status</summary><p>'+e(t.review)+' · '+(t.sequenceSource?'Walkthrough reference listed':'Practice summary only')+'. Editorial classification. Practice times are estimates for rehearsal. Clinical fidelity and therapist uptake have not been independently verified.</p><a rel="noopener" href="'+e(t.url)+'">'+e(t.source)+'</a></details></div>';
-};
 })();

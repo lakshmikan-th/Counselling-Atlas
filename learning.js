@@ -1,6 +1,6 @@
 (()=>{
 const all=window.techniques,root=document.getElementById('hubBody'),nav=document.getElementById('hubNav');
-const topics={simulate:'Response simulator',stuck:'When the client says…',compare:'Compare techniques',road:'Session roadmap',safety:'Clinical precautions',supervision:'Supervision',culture:'Cultural adaptation',evidence:'Evidence library'};
+const topics={simulate:'Response simulator',compare:'Compare techniques',safety:'Clinical precautions',supervision:'Supervision',culture:'Cultural adaptation',evidence:'Evidence library'};
 function el(parent,tag,txt,cls){let n=document.createElement(tag);n.textContent=txt||'';if(cls)n.className=cls;parent.append(n);return n}
 function a(p,txt,url){let n=el(p,'a',txt);n.href=url;return n}
 function btn(p,txt,fn){let n=el(p,'button',txt);n.onclick=fn;return n}
@@ -8,7 +8,7 @@ function card(p,name,txt){const box=el(p,'article');el(box,'h3',name);el(box,'p'
 const slug=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function select(p,title,items){let l=el(p,'label',title),s=el(l,'select');for(const x of items)s.add(new Option(x,x));return s}
 for(const [key,label] of Object.entries(topics))a(nav,label,'#'+key);
-a(nav,'5Ps formulation ↗','case.html#formulation');
+a(nav,'Session flow & formulation','case.html#flowPanel');
 const scenes=[
 ['Silence','I don’t know.','I can wait. Would you like quiet for a moment, or a smaller question?','Why don’t you know?','A pause offers control. Repeated “why” questions can sound like a demand.','A smaller question, please.','What happened just before you came here?','Let’s go right back to childhood.','Stay with the agreed smaller scope.'],
 ['Repeated answers','It’s the same thing every day.','Tell me again, from the beginning.','We keep coming back to “the same”. What feels important for me to hear there?','Acknowledge the repetition without treating it as defiance.','Nobody seems to listen.','I may have missed something too. What should I slow down on?','Let’s set that aside and make a plan.','Repair the missed connection before changing tasks.'],
@@ -22,7 +22,7 @@ const scenes=[
 const prefs={};
 const practice={line:'',reply:'',history:[],goal:0};
 function sim(){
- const modes=el(root,'div','','bar'),own=btn(modes,'My situation',()=>show(false)),examples=btn(modes,'Guided examples',()=>show(true)),area=el(root,'div');
+ const modes=el(root,'div','','bar'),own=btn(modes,'My situation',()=>show(false)),examples=btn(modes,'When the client says… · Guided examples',()=>show(true)),area=el(root,'div');
  function show(example){
  own.setAttribute('aria-pressed',!example);examples.setAttribute('aria-pressed',example);area.replaceChildren();
  if(example){guided(area);return}
@@ -54,9 +54,7 @@ function sim(){
  el(result,'blockquote',r.reply,'lead');el(result,'p',r.reason);
  if(r.tip){el(result,'strong','What stood out');el(result,'p','“'+r.cue+'” · '+r.tip)}
  else if(r.other.length)el(result,'p','More than one thing came up. Let them choose where to start.');
- if(!r.tip){const outline=el(result,'details','','sessionFold');el(outline,'summary','Session steps and activity');sessionGuide.plan(outline,c)}
- symptomGuide(result,c);
- sessionGuide.review(result,c);
+ const more=el(result,'details','','sessionFold');el(more,'summary','Look up signs and symptoms');symptomGuide(more,c);
  if(r.other.length)el(result,'small','Other possible themes · '+r.other.join(' · '));
  }
  const changed=line.oninput;line.oninput=()=>{changed();invalidate()};invalidate();
@@ -111,7 +109,7 @@ function sim(){
  btn(row,'Continue the conversation →',()=>{practice.history.push([client,text,lastSuggestion]);practice.line='';practice.reply='';show(false);area.querySelector('textarea').focus()}).className='primary';
  }
  }
- show(false);
+ show(location.hash==='#stuck');
 }
 function guided(root){
  const picker=select(root,'Example situation',scenes.map(s=>s[0])),box=el(root,'article');
@@ -134,17 +132,13 @@ function compare(index){
  const panel=el(root,'div','','grid');
  function paint(){panel.replaceChildren();if(one.value===two.value){el(panel,'p','Choose two different guides.');return}
  for(const s of [one,two]){let t=all.find(t=>t.name===s.value),b=card(panel,t.name,t.summary);
- for(const [title,v] of [['Approach',t.models.join(' · ')],['Prerequisite',t.ready],['Try asking',t.prompt],['Pause if needed',(t.special?'Specialised training required. ':'')+t.pause],['Review',t.follow]]){el(b,'strong',title);el(b,'p',v)}
+ for(const [title,v] of [['When it may help',t.scene],['What changes',t.example],['Approach',t.models.join(' · ')],['Before starting',t.ready],['Common mistake',t.mistake],['Try asking',t.prompt],['Pause if needed',(t.special?'Specialised training required. ':'')+t.pause],['Review',t.follow]]){el(b,'strong',title);el(b,'p',v)}
  a(b,'Open guide ↗','./#t-'+slug(t.name))}}
  one.onchange=two.onchange=paint;paint()
 }
 const pages={
- road:[['01 · Agree on the setting','Check privacy, roles, informed consent, confidentiality and its limits. Ask what would make the conversation more comfortable.'],['02 · Listen and clarify','Start with the client’s words. What would make today useful? Check safety directly whenever indicated, including at the outset.'],['03 · Develop a shared picture','Explore context, recent changes, patterns, strengths and the client’s own explanation. Invite correction.'],['04 · Choose together','Offer options within your competence, including continuing to listen. Ask permission before trying one.'],['05 · Review the impact','What did the client notice? Stop, adapt or revisit the goal if it did not fit.'],['06 · Close and follow up','Summarise, check for misunderstandings, agree on support and follow-up. Document through approved systems.']],
- safety:[['Safety comes before technique selection','Use direct, age-appropriate assessment and your service’s procedures. A keyword match, a score or an absence of alerts cannot establish safety.'],['Suicide or self-harm','Ask directly about current thoughts, intent, planning, access, recent actions and supports. Current suicidal thoughts need urgent clinical assessment. For immediate danger or a medical emergency, activate local emergency support. Do not leave someone in immediate danger alone when safe to remain.'],['Possible abuse or coercion','Check whether it is safe and private to speak. Listen, validate and ask about immediate needs, injury and safe support. Avoid joint exercises when coercion may be present. Follow safeguarding procedures for children and vulnerable people.'],['Competence and consent','Before exposure, trauma work, family interventions or medical-adjacent work, check training, supervision, relevant health considerations and consent. A lack of a training badge does not establish competence.'],['Pause and repair','If distress rises or consent changes, stop the task. Ask what would feel helpful, review current safety and consult a supervisor or refer when appropriate.']],
- culture:[['Language preference','Ask which language feels most natural for the topic. Reuse the person’s own expression before offering a clinical term.'],['Tanglish · Clarification','“Neenga ‘pressure’ nu sonneenga. Adhu unga day-to-day life-la eppadi theriyudhu?”\nYou mentioned pressure. How does it show up in your day?'],['Tanglish · Permission','“Oru chinna exercise try pannalama, illa innum konjam pesalama?”\nWould you like to try a short exercise or talk a little longer?'],['Family and autonomy','“Indha decision-la unga family-oda karuthuku evlo idam kudukkanumnu neenga ninaikkireenga?”\nHow much weight would you like to give your family’s views? Check consent before involving anyone.'],['College and workplace settings','Clarify who arranged the session, what information may be shared and what stays private. Check cost, language, disability, power and scheduling constraints. Avoid assumptions based on background.']]
+ culture:[['Language preference','Ask which language feels most natural for the topic. Reuse the person’s own expression before offering a clinical term.'],['Tanglish · Clarification','“Neenga ‘pressure’ nu sonneenga. Adhu unga day-to-day life-la eppadi theriyudhu?”\nYou mentioned pressure. How does it show up in your day?'],['Tanglish · Permission','“Oru chinna exercise try pannalama, illa innum konjam pesalama?”\nWould you like to try a short exercise or talk a little longer?'],['Family and autonomy','“Indha decision-la unga family-oda karuthuku evlo idam kudukkanumnu neenga ninaikkireenga?”\nHow much weight would you like to give your family’s views? Check consent before involving anyone.'],['College and workplace settings','Clarify who arranged the session, what information may be shared and what stays private. Check cost, language, disability, power and scheduling constraints. Avoid assumptions based on background.'],['Ask what support means here','Who, if anyone, would you like involved? What kind of support feels respectful to you? Check before including a family member, colleague or interpreter.'],['Adapt the worksheet together','Offer a spoken, drawn or written version. Ask the person what they would call the concern in their own words and use that label.']]
 };
-const references=[['NIMH · Adult outpatient suicide safety assessment','https://www.nimh.nih.gov/research/research-conducted-at-nimh/asq-toolkit-materials/adult-outpatient/adult-outpatient-brief-suicide-safety-assessment-guide'],['NICE · Self-harm assessment and care','https://www.nice.org.uk/guidance/ng225/chapter/Recommendations'],['WHO · First-line support for intimate partner violence','https://www.who.int/publications/i/item/WHO-RHR-14.26/'],['IOCDF · ERP overview','https://iocdf.org/about-ocd/ocd-treatment-guide/exposure-response-prevention/']];
-function refs(){const box=el(root,'article');el(box,'h3','Professional references');for(const [title,url] of references)a(el(box,'p'),title+' ↗',url)}
 function evidence(){
  el(root,'p','192 guides · Editorial review, December 2026. Retrieval checks indicate whether text was returned for a linked document. They cannot establish fidelity, therapist uptake or efficacy. A failed check can also reflect access restrictions.');
  el(root,'p',all.filter(t=>t.review==='Source access needs review').length+' guides have at least one reference that needs an access check. '+all.filter(t=>!t.sequenceSource).length+' have no separate walkthrough reference. These groups can overlap.','muted');
@@ -156,15 +150,14 @@ function evidence(){
  filter.onchange=input.oninput=draw;draw();refs()
 }
 function render(){
+ if(location.hash==='#road'){location.replace('case.html#flowPanel');return}
  const [route,id]=location.hash.slice(1).split('-'),key=Object.hasOwn(topics,route)?route:'simulate';root.replaceChildren();for(const x of nav.children)x.setAttribute('aria-current',x.hash==='#'+key?'page':'false');
  el(root,'h2',topics[key]);
  if(key==='simulate')sim();
  if(key==='compare')compare(Number(id));
  if(key==='evidence')evidence();
- if(key==='stuck')for(const s of scenes){const b=card(root,s[0],'“'+s[1]+'”');const d=el(b,'details');el(d,'summary','Show an example response');el(d,'p',s[[2,3,2,3,2,3,2,2][scenes.indexOf(s)]]);el(d,'small',s[4]);btn(b,'Practise with this line',()=>{practice.line=s[1];practice.reply='';location.hash='simulate'})}
  if(pages[key])for(const [title,txt] of pages[key])card(root,title,txt);
- if(key==='safety'){sessionGuide.crisis(root,sessionGuide.infer(''));refs()}
- if(key==='road')a(root,'Build a 5Ps formulation ↗','case.html#formulation');
+ if(key==='safety')sessionGuide.crisis(root,sessionGuide.infer(''));
  if(key==='supervision'){
  el(root,'p','Reflect on a fictional case. These fields clear when you switch topics or reload. Use approved clinical systems for records.');
  const f=el(root,'form');for(const text of ['Which moment left you uncertain?','What did you notice in yourself?','What assumptions or power differences influenced your response?','What safety, consent or competence questions remain?','What would you ask your supervisor?','What would you try differently, and how would you review it?']){const field=el(el(f,'label',text),'textarea');field.rows=2}
