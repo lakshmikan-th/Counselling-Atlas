@@ -1,0 +1,13 @@
+#studio [hidden]{display:none!important}
+#studio #stage article .caseStory{font:400 clamp(1.16rem,2.3vw,1.36rem)/1.55 Arial,sans-serif;color:var(--ink);margin:6px 0 18px}
+#studio #stage article .caseQuote{font:italic clamp(1.3rem,3vw,1.7rem)/1.42 Georgia,serif;color:var(--mint);border-left:3px solid var(--mint);padding:0 0 0.8rem 1rem;margin:8px 0 20px}
+#studio #stage article .caseQuestion{display:block;color:var(--mint);font:650 clamp(1.1rem,2.2vw,1.32rem)/1.4 Arial,sans-serif;letter-spacing:normal;text-transform:none;margin:20px 0 8px}
+#studio textarea{width:100%;min-height:5rem;margin:0;resize:vertical;display:block}
+.caseRow{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 8px}
+#studio article .muted{font-size:.94rem;line-height:1.45}
+.caseAnswer:not(:empty){margin-top:24px;border-top:1px solid var(--edge)}
+.caseAnswer h3{font:600 1.08rem/1.4 Arial,sans-serif;margin:22px 0 4px}
+.caseAnswer li{margin-bottom:8px}
+#studio .caseAnswer details{margin-top:18px}
+#studio .caseAnswer select{max-width:100%;margin:12px 0}
+#studio .caseAnswer,.caseQuestion{scroll-margin-top:24px}

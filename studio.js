@@ -33,9 +33,11 @@ const level=el(stage,'select');level.setAttribute('aria-label',quiz?'Quiz level'
 let difficulty=0;try{difficulty=Number(sessionStorage.getItem('level-'+mode))||0}catch{}
 level.value=String(difficulty);
 level.onchange=()=>{try{sessionStorage.setItem('level-'+mode,level.value)}catch{}difficulty=Number(level.value);key='atlas-round-v4-'+mode+difficulty;state=readState();draw()};
-let key='atlas-round-v4-'+mode+difficulty;
+if(!quiz)level.remove();
+const notes=new Map();
+let key=quiz?'atlas-round-v4-'+mode+difficulty:'atlas-case-round-v1';
 let state,cleanup;
-function start(last){const deck=mix(all.map(t=>t.name));if(deck[0]===last)deck.push(deck.shift());return {deck,i:0,score:0,answered:0,answers:{}}}
+function start(last){const deck=mix(all.map(t=>t.name));if(!quiz&&!last)deck.unshift(...deck.splice(deck.indexOf('Positive data log'),1));if(deck[0]===last)deck.push(deck.shift());return {deck,i:0,score:0,answered:0,answers:{}}}
 function readState(){try{const x=JSON.parse(sessionStorage.getItem(key));if(x&&x.deck.length===all.length&&all.every(t=>x.deck.includes(t.name)))return x}catch{}return start()}
 state=readState();
 if(!state||state.deck.length!==all.length||!all.every(t=>state.deck.includes(t.name)))state=start();
@@ -52,13 +54,13 @@ label.onwheel=e=>{if(!scroll.checked||e.ctrlKey||Math.abs(e.deltaY)<2)return;e.p
 const drafts=new Map();
 function move(d){
  if(d<0&&state.i===0)return;
- if(state.i+d===all.length)state=start(state.deck[state.i]);else state.i+=d;
+ if(state.i+d===all.length){notes.clear();drafts.clear();state=start(state.deck[state.i])}else state.i+=d;
  draw();panel.focus({preventScroll:true});stage.scrollIntoView({block:'start'});
 }
-function totals(){score.textContent=quiz?state.score+' correct · '+state.answered+' answered':'Practice with a made-up situation';save()}
+function totals(){score.textContent=quiz?state.score+' correct · '+state.answered+' answered':'Fictional practice case';save()}
 function draw(){
  cleanup?.();cleanup=null;panel.replaceChildren();const t=all.find(t=>t.name===state.deck[state.i]);
- count.textContent='Technique '+(state.i+1)+' of '+all.length;progress.value=state.i+1;prev.disabled=!state.i;next.textContent=state.i===all.length-1?'Start new round ↻':quiz?'Next scenario →':'Next experiment →';totals();
+ count.textContent=(quiz?'Technique ':'Case ')+(state.i+1)+' of '+all.length;progress.value=state.i+1;prev.disabled=!state.i;next.textContent=state.i===all.length-1?'Start new round ↻':quiz?'Next scenario →':'Next case →';totals();
  if(quiz){
  const custom=difficulty===0&&window.specialQuestions.find(q=>q[1][q[2]]===t.name);
  el(panel,'div',['Which technique do you recognise?','Which technique fits this goal?','Which technique fits this conversation?','What would you do next?'][difficulty],'mainAsk');
@@ -93,6 +95,79 @@ function draw(){
  }
  choices.forEach(name=>button(options,name,()=>answer(name)));if(state.answers[t.name])answer(state.answers[t.name].name);
  }else{
+ caseExercise(panel,t);
+ }
+}
+function caseExercise(box,t){
+ const [story,quote,pattern]=window.atlasStories[t.name];
+ const arun=t.name==='Positive data log';
+ if(!notes.has(t.name)){
+  const others=arun?['Activity scheduling','Cognitive defusion','Problem solving']:
+   [t.alt,...mix(all.filter(x=>x.family===t.family&&x.name!==t.alt&&x!==t)).slice(0,2).map(x=>x.name)];
+  notes.set(t.name,{choices:mix([t.name,...others])});
+ }
+ const data=notes.get(t.name);
+ el(box,'div','The case','tag');
+ el(box,'p',story,'caseStory');
+ el(box,'div','In the client’s words','tag');
+ el(box,'blockquote','“'+quote+'”','caseQuote');
+ function field(key,title,tip){
+  const label=el(box,'label',title,'caseQuestion');label.htmlFor='practice-'+key;
+  const area=el(box,'textarea');area.id=label.htmlFor;area.rows=2;area.placeholder=tip;
+  area.value=data[key]||'';
+  area.oninput=()=>{data[key]=area.value;update()};
+  return area;
+ }
+ const observation=field('notice','What do you notice?','What stands out, and what would you want to check?');
+ const reply=field('reply','What would you say to the client?','Write your first response in your own words.');
+ const row=el(box,'div','','caseRow');
+ const proceed=button(row,'Choose a technique →',()=>{data.open=true;update();question.focus()},'primary');
+ button(row,'Clear my answers',()=>{notes.delete(t.name);drafts.delete(t.name);draw();panel.focus()});
+ const tip=el(box,'p','Write both answers to see the choices. Use fictional details only. Your writing clears on reload.','muted');
+ const picker=el(box,'section');
+ const question=el(picker,'h2','Which technique would you consider first?','caseQuestion');question.tabIndex=-1;
+ const choices=el(picker,'div','','options');
+ for(const name of data.choices)button(choices,name,()=>{data.choice=name;update()});
+ const reveal=button(picker,'Reveal suggested answer',()=>{data.shown=true;update();suggestion();answer.focus()},'primary');
+ const answer=el(box,'section','','caseAnswer');answer.tabIndex=-1;
+ function update(){
+  proceed.disabled=!observation.value.trim()||!reply.value.trim();
+  proceed.hidden=tip.hidden=!!data.open;picker.hidden=!data.open;
+  for(const b of choices.children){b.setAttribute('aria-pressed',b.textContent===data.choice);b.disabled=!!data.shown}
+  reveal.disabled=!data.choice;reveal.hidden=!!data.shown;
+ }
+ function suggestion(){
+  const heading=a=>el(answer,'h3',a),para=a=>el(answer,'p',a);
+  el(answer,'h2','Suggested answer','caseQuestion');
+  para('Compare this example with your own reasoning. Several approaches may fit.');
+  heading('What might be happening');para(pattern);
+  heading('One possible reply');
+  const response=arun?'You noticed they were alone and made room for them. What was that moment like for you?':
+   t.special?'Thank you for telling me. What would help you feel supported right now?':t.prompt;
+  el(answer,'blockquote','“'+response+'”','caseQuote');
+  heading('Why consider '+t.name+'?');
+  para(arun?'Arun remembers what he did but quickly dismisses it. Recording the action in his own words could help him decide whether it says something about him, without pressuring him to accept praise.':t.summary);
+  if(t.special)para('Specialist training required. Review this case with a supervisor before considering this approach.');
+  else{
+   heading('How to introduce it');
+   para(arun?'“Would you be open to writing down just what happened? What would you have called that action if someone else had done it?”':t.ready+' “Would you like to try something together?” '+window.simpleGoals[t.name]+'.');
+   const list=el(answer,'ol');t.steps.forEach(step=>el(list,'li',step));
+  }
+  heading('When to pause');para(t.pause);
+  heading('A common mistake');para(t.mistake);
+  const alt=all.find(x=>x.name===(data.choice===t.name?t.alt:data.choice));
+  heading((data.choice===t.name?'Another option · ':'Your choice · ')+alt.name);para(alt.summary);
+  if(alt.special)para('This approach requires specialist training.');
+  resources(answer,t);
+  const drill=el(answer,'details');el(drill,'summary','Practise this technique');
+  const select=level.cloneNode(true);select.value=String(difficulty);drill.append(select);
+  const content=el(drill,'div');
+  select.onchange=()=>{cleanup?.();cleanup=null;content.replaceChildren();difficulty=Number(select.value);oldDrill(content,t,difficulty)};
+  drill.ontoggle=()=>{if(drill.open&&!content.children.length)select.onchange()};
+ }
+ update();if(data.shown)suggestion();
+}
+function oldDrill(panel,t,difficulty){
  const a=window.specialExperiments.find(a=>a.guide===t.name);
  el(panel,'div',t.name,'tag');el(panel,'h2',window.simpleGoals[t.name]);
  if(t.special)el(panel,'p','This needs special training. Discuss a made-up case with a supervisor. '+t.pause,'alertTag');
@@ -103,7 +178,7 @@ function draw(){
  ['When might you choose this instead of “'+window.simpleGoals[t.alt]+'”?','The first idea is to '+window.simpleGoals[t.name].toLowerCase()+'. The other is to '+window.simpleGoals[t.alt].toLowerCase()+'. Ask which feels more useful today.'],
  ['The client says “I feel like a failure because this didn’t work.” How could you show you hear their disappointment without calling them a failure?','It sounds disappointing to have put in that effort. What was the hardest part? '+t.follow]
  ][difficulty];el(panel,'p',t.example||t.summary);el(panel,'p',task,'mainAsk');const lab=el(panel,'label','What would you say?');el(lab,'textarea').rows=3;
- const show=button(panel,'Show an example',()=>{show.hidden=true;el(panel,'p',sample,'response');resources(panel,t)});return;
+ const show=button(panel,'Show an example',()=>{show.hidden=true;el(panel,'p',sample,'response');});return;
  }
  if(a){el(panel,'strong',a.name);el(panel,'p',a.situation,'mainAsk');cleanup=window.runSpecial(a,el(panel,'div','','options'),el(panel,'div','','response'))}
  else{
@@ -125,8 +200,7 @@ function draw(){
  const reveal=button(panel,'Show an example',()=>{reveal.hidden=true;const r=el(feedback,'div','','response');el(r,'p','“'+t.prompt+'”');el(r,'strong','Check your words');el(r,'p',t.check||'Could they say no or tell you if you got it wrong?');el(r,'p','Try a second version in the client’s own words. What changes?')});
  const feedback=el(panel,'div');feedback.setAttribute('aria-live','polite');
  }
- resources(panel,t);
- }
+ ;
 }
 draw();
 })();
